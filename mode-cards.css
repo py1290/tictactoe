@@ -77,16 +77,39 @@ body #mode-menu button#modeBot.mode-card .mode-icon {
 body #mode-menu .mode-text {
     flex: 0 0 auto;
     align-items: center;
-    gap: 4px;
+    gap: clamp(6px, 1.8vw, 10px);
+    max-width: 100%;
 }
+/* title: clean, medium weight, bright white (like the reference) */
 body #mode-menu .mode-text strong {
-    font-size: clamp(16px, 4.8vw, 24px);
-    font-weight: 700;
+    font-family: "Inter", "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: clamp(17px, 5vw, 26px);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    color: #f4f6ff;
+    text-wrap: balance;
 }
+/* subtitle: soft lavender-grey, regular weight, wraps into 2 balanced lines */
 body #mode-menu .mode-text small {
-    font-size: clamp(12px, 3.3vw, 15px);
-    opacity: 0.7;
+    display: block;
+    max-width: 10.5em;
+    margin: 0 auto;
+    font-family: "Inter", "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: clamp(12.5px, 3.6vw, 17px);
+    font-weight: 400;
+    line-height: 1.45;
+    color: #a3add6;
+    opacity: 1;
+    text-wrap: balance;
 }
+/* Persian keeps its own font */
+html:not([lang="en"]) body #mode-menu .mode-text strong,
+html:not([lang="en"]) body #mode-menu .mode-text small {
+    font-family: var(--font-fa, Vazirmatn, Tahoma, Arial, sans-serif);
+}
+html:not([lang="en"]) body #mode-menu .mode-text strong { font-weight: 700; }
+html:not([lang="en"]) body #mode-menu .mode-text small { line-height: 1.6; }
 
 /* light theme */
 body.light #mode-menu button.mode-card {
@@ -97,3 +120,5 @@ body.light #mode-menu button.mode-card {
 body.light #mode-menu button#modeBot.mode-card {
     background: linear-gradient(160deg, #ede9fe, #f5f3ff);
 }
+body.light #mode-menu .mode-text strong { color: #1d2638; }
+body.light #mode-menu .mode-text small { color: #5b6a93; }
