@@ -7,12 +7,12 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="neon-theme.css">
     <link rel="stylesheet" href="neon-3d.css">
+    <link rel="stylesheet" href="mode-cards.css">
+    <link rel="stylesheet" href="top-menu.css">
     <meta name="google-site-verification" content="MEw3foJCUkcSiI9vcTKAmfcZq8QbaqkeNRoyNqXAw7o" />
     <meta name="description" content="بازی دوز را آنلاین و رایگان انجام دهید.">
     <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
     <meta property="og:title" content="بازی دوز آنلاین | Tic Tac Toe">
 <meta property="og:description" content="بازی دوز را آنلاین و رایگان انجام دهید.">
 <meta property="og:image" content="https://py1290.github.io/tictactoe/banner.png">
@@ -20,14 +20,29 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
-    <!-- دکمه‌های بالای صفحه: تم، صدا، زبان، پشتیبانی، راهنما -->
-    <div id="top-bar">
-        <button id="theme-toggle" data-i18n-title="tipTheme">🌙</button>
-        <button id="sound-toggle" data-i18n-title="tipSound">🔊</button>
-        <button id="lang-toggle" data-i18n-title="tipLang">EN</button>
-        <button id="support-button" data-i18n-title="tipSupport">📧</button>
-        <button id="help-button" data-i18n-title="tipHelp">؟</button>
+    <!-- نوار بالا: منو (چپ) و تنظیمات (راست) -->
+    <div id="app-bar">
+        <button id="menu-open" class="bar-btn" type="button" aria-label="Menu" aria-haspopup="true" aria-expanded="false" aria-controls="menu-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+        <button id="settings-open" class="bar-btn" type="button" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="settings-panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+
+        <div id="menu-panel" class="panel panel-left" aria-hidden="true">
+            <div class="panel-title"><span class="t-fa">منو</span><span class="t-en">Menu</span></div>
+            <button id="help-button" class="row" type="button" data-i18n-title="tipHelp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="lb" data-i18n="tipHelp">راهنما</span></button>
+            <button id="support-button" class="row" type="button" data-i18n-title="tipSupport"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="lb" data-i18n="tipSupport">پشتیبانی</span></button>
+            <a class="row" href="about.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="lb" data-i18n="footerAbout">درباره‌ی ما</span></a>
+            <a class="row" href="privacy.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span class="lb" data-i18n="footerPrivacy">حریم خصوصی</span></a>
+            <div class="panel-sep"></div>
+            <a class="row donate" href="https://reymit.ir/parsap13" target="_blank" rel="noopener"><span class="lb" data-i18n="donate">☕ حمایت مالی از بازی</span></a>
+        </div>
+
+        <div id="settings-panel" class="panel panel-right" aria-hidden="true">
+            <div class="panel-title"><span class="t-fa">تنظیمات</span><span class="t-en">Settings</span></div>
+            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="lb" data-i18n="tipTheme">تغییر تم</span><button id="theme-toggle" class="pill" type="button" data-i18n-title="tipTheme">🌙</button></div>
+            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span><span class="lb" data-i18n="tipSound">صدا</span><button id="sound-toggle" class="pill" type="button" data-i18n-title="tipSound">🔊</button></div>
+            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span class="lb" data-i18n="tipLang">تغییر زبان</span><button id="lang-toggle" class="pill" type="button" data-i18n-title="tipLang">EN</button></div>
+        </div>
     </div>
+    <div id="panel-backdrop"></div>
 
     <!-- لوگوی بازی (نام برند ثابته و ترجمه نمی‌شه) -->
     <h1 id="logo" aria-label="Tic Tac Toe">
@@ -155,8 +170,8 @@
     </footer>
 
 <script src="script.js"></script>
-<!-- End Cloudflare Web Analytics -->
-    <script src="pwa.js"></script>
-    <script src="analytics.js"></script>
+<script src="top-menu.js"></script>
+    <script src="Pwa.js"></script>
+    <script src="Analytics.js"></script>
 </body>
 </html>
