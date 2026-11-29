@@ -3,13 +3,13 @@
 
 #app-bar {
     position: relative;
-    z-index: 40;
+    z-index: 60;                    /* must stay ABOVE #panel-backdrop (45), or the backdrop eats every click */
     display: flex;
     justify-content: space-between;
     align-items: center;
-    direction: ltr;                 /* menu always on the left, settings on the right */
-    width: min(100%, 560px);
-    margin: 0 auto 26px;
+    direction: ltr;                 /* menu always top-left, settings always top-right */
+    width: 100%;                    /* full width: buttons sit in the screen corners (phone + desktop) */
+    margin: 0 0 26px;
 }
 
 /* ---------- the two square glass buttons ---------- */
