@@ -1,16 +1,21 @@
 /* ===== Top bar: menu (left) + settings (right), each opening a glass panel =====
    Load AFTER neon-theme.css, neon-3d.css and mode-cards.css */
 
+/* the bar is pinned to the very top of the page, so the page's own top padding
+   can no longer push the buttons down */
 #app-bar {
-    position: relative;
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
     z-index: 60;                    /* must stay ABOVE #panel-backdrop (45), or the backdrop eats every click */
     display: flex;
     justify-content: space-between;
     align-items: center;
     direction: ltr;                 /* menu always top-left, settings always top-right */
-    width: 100%;                    /* full width: buttons sit in the screen corners (phone + desktop) */
-    margin: 0 0 26px;
 }
+/* room for the bar above the logo */
+body { padding-top: 76px; }
 
 /* ---------- the two square glass buttons ---------- */
 body #app-bar .bar-btn {
