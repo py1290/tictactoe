@@ -1,0 +1,200 @@
+/* ===== Top bar: menu (left) + settings (right), each opening a glass panel =====
+   Load AFTER neon-theme.css, neon-3d.css and mode-cards.css */
+
+#app-bar {
+    position: relative;
+    z-index: 40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    direction: ltr;                 /* menu always on the left, settings on the right */
+    width: min(100%, 560px);
+    margin: 0 auto 26px;
+}
+
+/* ---------- the two square glass buttons ---------- */
+body #app-bar .bar-btn {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03));
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #eef2ff;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: transform 0.18s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body #app-bar .bar-btn svg { width: 26px; height: 26px; }
+body #app-bar .bar-btn:hover,
+body #app-bar .bar-btn[aria-expanded="true"] {
+    transform: translateY(-2px);
+    border-color: rgba(96, 165, 250, 0.75);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45), 0 0 18px rgba(59, 130, 246, 0.45);
+}
+body #app-bar .bar-btn:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; }
+body #app-bar .bar-btn:active { transform: scale(0.95); }
+
+/* ---------- panels ---------- */
+#panel-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: none;
+}
+#panel-backdrop.show { display: block; }
+
+#app-bar .panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    z-index: 50;
+    box-sizing: border-box;
+    width: min(88vw, 310px);
+    padding: 8px;
+    text-align: start;
+    direction: rtl;
+    border-radius: 22px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    background: linear-gradient(160deg, rgba(20, 31, 69, 0.97), rgba(9, 15, 34, 0.98));
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(59, 130, 246, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.97);
+    transform-origin: top;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+}
+html[lang="en"] #app-bar .panel { direction: ltr; }
+#app-bar .panel-left { left: 0; transform-origin: top left; }
+#app-bar .panel-right { right: 0; transform-origin: top right; }
+#app-bar .panel.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+}
+
+#app-bar .panel-title {
+    padding: 8px 12px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #8da2d6;
+}
+html[lang="en"] .t-fa,
+html:not([lang="en"]) .t-en { display: none; }
+
+/* ---------- rows ---------- */
+#app-bar .row {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 14px;
+    color: #e8edff;
+    font-family: var(--font-fa, Tahoma, Arial, sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+html[lang="en"] #app-bar .row { font-family: var(--font-en, "Segoe UI", Arial, sans-serif); }
+#app-bar .row:hover,
+#app-bar .row:focus-visible { background: rgba(96, 165, 250, 0.12); }
+#app-bar .row:focus-visible { outline: 2px solid #60a5fa; outline-offset: -2px; }
+
+#app-bar .row .ic {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(96, 165, 250, 0.14);
+    color: #8ec1ff;
+}
+#app-bar .row .ic svg { width: 20px; height: 20px; }
+#app-bar .row .lb { flex: 1 1 auto; min-width: 0; }
+
+/* setting rows: label + control on the far side */
+#app-bar .row.setting { cursor: default; }
+body #app-bar .pill {
+    all: unset;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 58px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-family: var(--font-en, Arial, sans-serif);
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+body #app-bar .pill:hover { background: rgba(96, 165, 250, 0.22); border-color: rgba(96, 165, 250, 0.6); }
+body #app-bar .pill:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+
+#app-bar .panel-sep {
+    height: 1px;
+    margin: 6px 10px;
+    background: rgba(148, 163, 184, 0.18);
+}
+
+/* donate row */
+#app-bar .row.donate {
+    justify-content: center;
+    margin-top: 2px;
+    color: #fff;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f59e0b, #fb7185);
+    box-shadow: 0 6px 16px rgba(251, 113, 133, 0.35);
+}
+#app-bar .row.donate:hover { filter: brightness(1.1); background: linear-gradient(135deg, #f59e0b, #fb7185); }
+#app-bar .row.donate .lb { flex: 0 1 auto; text-align: center; }
+
+/* ---------- light theme ---------- */
+body.light #app-bar .bar-btn {
+    color: #1d2638;
+    background: #fff;
+    border-color: rgba(100, 116, 139, 0.3);
+    box-shadow: 0 6px 16px rgba(30, 41, 80, 0.16);
+}
+body.light #app-bar .panel {
+    background: rgba(255, 255, 255, 0.98);
+    border-color: rgba(100, 116, 139, 0.28);
+    box-shadow: 0 20px 44px rgba(30, 41, 80, 0.22);
+}
+body.light #app-bar .panel-title { color: #64748b; }
+body.light #app-bar .row { color: #1d2638; }
+body.light #app-bar .row:hover,
+body.light #app-bar .row:focus-visible { background: rgba(37, 99, 235, 0.08); }
+body.light #app-bar .row .ic { background: rgba(37, 99, 235, 0.10); color: #1a6fd4; }
+body.light #app-bar .pill { background: #eef2ff; color: #1d2638; border-color: rgba(100, 116, 139, 0.3); }
+body.light #app-bar .panel-sep { background: rgba(100, 116, 139, 0.2); }
+body.light #app-bar .row.donate { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+    #app-bar .panel { transition: none; }
+}

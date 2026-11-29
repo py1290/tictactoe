@@ -1,0 +1,99 @@
+/* ===== Mode cards: two glass cards side by side (phone + desktop) =====
+   Load AFTER neon-theme.css and neon-3d.css */
+
+body #mode-menu:not(.hidden) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: clamp(10px, 3vw, 18px);
+    width: min(94vw, 560px);
+    margin: 0 auto;
+}
+body #mode-menu > p {
+    flex: 0 0 100%;
+    margin: 0 0 6px;
+    text-align: center;
+}
+
+body #mode-menu button.mode-card {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    padding: clamp(16px, 4.5vw, 28px) clamp(8px, 2.5vw, 16px) clamp(18px, 5vw, 30px);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(8px, 2.6vw, 14px);
+    text-align: center;
+    border-radius: clamp(18px, 5vw, 26px);
+    border: 1px solid rgba(96, 165, 250, 0.55);
+    color: #fff;
+    background: linear-gradient(160deg, rgba(37, 99, 235, 0.30), rgba(10, 18, 45, 0.85) 70%);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.5),
+        0 0 24px rgba(59, 130, 246, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+body #mode-menu button#modeBot.mode-card {
+    border-color: rgba(167, 139, 250, 0.6);
+    background: linear-gradient(160deg, rgba(124, 58, 237, 0.32), rgba(20, 12, 45, 0.88) 70%);
+    box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.5),
+        0 0 24px rgba(139, 92, 246, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+body #mode-menu button.mode-card:hover {
+    transform: translateY(-4px);
+    filter: brightness(1.15);
+}
+
+/* the arrow is not part of this design */
+body #mode-menu .mode-chevron { display: none; }
+
+/* icon: round badge with a flat glyph (drawn in CSS, emoji text hidden) */
+body #mode-menu button.mode-card .mode-icon,
+body #mode-menu button#modeBot.mode-card .mode-icon {
+    flex: 0 0 auto;
+    width: clamp(56px, 17vw, 84px);
+    height: clamp(56px, 17vw, 84px);
+    font-size: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(255, 255, 255, 0.05);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 52%;
+    box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.05);
+}
+body #mode-menu button#modeTwo.mode-card .mode-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%238ec1ff'%3E%3Cpath d='M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'/%3E%3C/svg%3E");
+}
+body #mode-menu button#modeBot.mode-card .mode-icon {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23b9a2ff'%3E%3Crect x='4' y='8' width='16' height='11' rx='4'/%3E%3Crect x='1.5' y='12' width='2' height='4' rx='1'/%3E%3Crect x='20.5' y='12' width='2' height='4' rx='1'/%3E%3Crect x='11' y='4' width='2' height='4'/%3E%3Ccircle cx='12' cy='3.2' r='1.6'/%3E%3C/g%3E%3Cg fill='%23160f33'%3E%3Ccircle cx='9' cy='13.5' r='1.7'/%3E%3Ccircle cx='15' cy='13.5' r='1.7'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+body #mode-menu .mode-text {
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+body #mode-menu .mode-text strong {
+    font-size: clamp(16px, 4.8vw, 24px);
+    font-weight: 700;
+}
+body #mode-menu .mode-text small {
+    font-size: clamp(12px, 3.3vw, 15px);
+    opacity: 0.7;
+}
+
+/* light theme */
+body.light #mode-menu button.mode-card {
+    color: #1d2638;
+    background: linear-gradient(160deg, #dbeafe, #eef2ff);
+    box-shadow: 0 10px 24px rgba(30, 41, 80, 0.15), inset 0 1px 0 #fff;
+}
+body.light #mode-menu button#modeBot.mode-card {
+    background: linear-gradient(160deg, #ede9fe, #f5f3ff);
+}
