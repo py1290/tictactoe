@@ -9,12 +9,15 @@
     <link rel="stylesheet" href="neon-3d.css">
     <link rel="stylesheet" href="mode-cards.css">
     <link rel="stylesheet" href="top-menu.css">
+    <link rel="stylesheet" href="online.css">
+    <link rel="stylesheet" href="icons.css">
+    <link rel="stylesheet" href="account.css">
     <meta name="google-site-verification" content="MEw3foJCUkcSiI9vcTKAmfcZq8QbaqkeNRoyNqXAw7o" />
-    <meta name="description" content="بازی دوز را آنلاین و رایگان انجام دهید.">
+    <meta name="description" content="بازی دوز رایگان با نئون و انیمیشن: دونفره، با بات هوشمند، یا آنلاین با دوستت (کد اتاق) و حریف تصادفی. با ساخت حساب، اسم و آمار بردهات ذخیره میشه.">
     <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1020">
     <meta property="og:title" content="بازی دوز آنلاین | Tic Tac Toe">
-<meta property="og:description" content="بازی دوز را آنلاین و رایگان انجام دهید.">
+<meta property="og:description" content="بازی دوز رایگان: دونفره، با بات، آنلاین با دوستت یا حریف تصادفی، و حساب کاربری برای ذخیره‌ی آمار.">
 <meta property="og:image" content="https://py1290.github.io/tictactoe/banner.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -27,18 +30,19 @@
 
         <div id="menu-panel" class="panel panel-left" aria-hidden="true">
             <div class="panel-title"><span class="t-fa">منو</span><span class="t-en">Menu</span></div>
+            <button id="account-card" class="account-card" type="button" aria-haspopup="dialog"></button>
             <button id="help-button" class="row" type="button" data-i18n-title="tipHelp"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="lb" data-i18n="tipHelp">راهنما</span></button>
             <button id="support-button" class="row" type="button" data-i18n-title="tipSupport"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></span><span class="lb" data-i18n="tipSupport">پشتیبانی</span></button>
             <a class="row" href="about.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></span><span class="lb" data-i18n="footerAbout">درباره‌ی ما</span></a>
             <a class="row" href="privacy.html"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></span><span class="lb" data-i18n="footerPrivacy">حریم خصوصی</span></a>
             <div class="panel-sep"></div>
-            <a class="row donate" href="https://reymit.ir/parsap13" target="_blank" rel="noopener"><span class="lb" data-i18n="donate">☕ حمایت مالی از بازی</span></a>
+            <a class="row donate" href="https://reymit.ir/parsap13" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></span><span class="lb" data-i18n="donate">حمایت مالی از بازی</span></a>
         </div>
 
         <div id="settings-panel" class="panel panel-right" aria-hidden="true">
             <div class="panel-title"><span class="t-fa">تنظیمات</span><span class="t-en">Settings</span></div>
-            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="lb" data-i18n="tipTheme">تغییر تم</span><button id="theme-toggle" class="pill" type="button" data-i18n-title="tipTheme">🌙</button></div>
-            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span><span class="lb" data-i18n="tipSound">صدا</span><button id="sound-toggle" class="pill" type="button" data-i18n-title="tipSound">🔊</button></div>
+            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span class="lb" data-i18n="tipTheme">تغییر تم</span><button id="theme-toggle" class="pill" type="button" data-i18n-title="tipTheme" data-icon="moon"></button></div>
+            <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span><span class="lb" data-i18n="tipSound">صدا</span><button id="sound-toggle" class="pill" type="button" data-i18n-title="tipSound" data-icon="volume"></button></div>
             <div class="row setting"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span><span class="lb" data-i18n="tipLang">تغییر زبان</span><button id="lang-toggle" class="pill" type="button" data-i18n-title="tipLang">EN</button></div>
         </div>
     </div>
@@ -56,7 +60,7 @@
     <div id="mode-menu">
         <p data-i18n="modeQuestion">چطوری می‌خوای بازی کنی؟</p>
         <button id="modeTwo" class="mode-card">
-            <span class="mode-icon" aria-hidden="true">👥</span>
+            <span class="mode-icon" aria-hidden="true"></span>
             <span class="mode-text">
                 <strong data-i18n="modeTwoT">بازی دونفره</strong>
                 <small data-i18n="modeTwoS">با دوستت رقابت کن!</small>
@@ -64,10 +68,18 @@
             <span class="mode-chevron" aria-hidden="true"></span>
         </button>
         <button id="modeBot" class="mode-card">
-            <span class="mode-icon" aria-hidden="true">🤖</span>
+            <span class="mode-icon" aria-hidden="true"></span>
             <span class="mode-text">
                 <strong data-i18n="modeBotT">بازی با بات</strong>
                 <small data-i18n="modeBotS">مهارت خودت رو محک بزن!</small>
+            </span>
+            <span class="mode-chevron" aria-hidden="true"></span>
+        </button>
+        <button id="modeOnline" class="mode-card">
+            <span class="mode-icon" aria-hidden="true"></span>
+            <span class="mode-text">
+                <strong data-i18n="modeOnlineT">بازی آنلاین</strong>
+                <small data-i18n="modeOnlineS">با یه نفر از راه دور بازی کن</small>
             </span>
             <span class="mode-chevron" aria-hidden="true"></span>
         </button>
@@ -86,6 +98,32 @@
         <p data-i18n="sideQuestion">با کدوم مهره بازی می‌کنی؟</p>
         <button class="side-btn" data-side="X">X</button>
         <button class="side-btn" data-side="O">O</button>
+    </div>
+
+    <!-- منوی بازی آنلاین -->
+    <div id="online-menu" class="hidden">
+        <p id="online-title" data-i18n="onlineTitle">بازی آنلاین</p>
+
+        <div id="online-home">
+            <button id="onlineCreate" class="online-btn" type="button" data-i18n="onlineCreate">ساخت اتاق و دعوت دوست</button>
+            <div class="online-join-row">
+                <input id="onlineCode" type="text" maxlength="80" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" data-i18n-placeholder="onlineCodePh" placeholder="کد اتاق">
+                <button id="onlineJoin" class="online-btn" type="button" data-i18n="onlineJoin">ورود</button>
+            </div>
+            <button id="onlineRandom" class="online-btn alt" type="button" data-i18n="onlineRandom">پیدا کردن حریف تصادفی</button>
+            <button id="onlineBack" class="online-btn ghost" type="button" data-i18n="onlineBack">بازگشت</button>
+        </div>
+
+        <div id="online-wait" class="hidden">
+            <div id="online-room" class="hidden">
+                <span class="online-room-label" data-i18n="onlineRoomCode">کد اتاق</span>
+                <strong id="online-code" dir="ltr"></strong>
+                <button id="onlineCopyLink" class="online-btn small" type="button" data-i18n="onlineCopyLink">کپی لینک دعوت</button>
+            </div>
+            <div class="online-spinner" id="online-spinner" aria-hidden="true"></div>
+            <p id="online-msg" role="status" aria-live="polite"></p>
+            <button id="onlineCancel" class="online-btn ghost" type="button" data-i18n="onlineCancel">انصراف</button>
+        </div>
     </div>
 
     <!-- امتیازشمار -->
@@ -120,6 +158,7 @@
 
     <p id="turn">نوبت: X</p>
     <p id="move-info"></p>
+    <p id="online-status" role="status" aria-live="polite"></p>
 
     <!-- انتخاب شروع‌کننده‌ی دست اول: دکمه‌ها بالا، متن زیرشون -->
     <div id="start-panel" class="hidden">
@@ -130,19 +169,21 @@
         <p id="start-title" data-i18n="startTitle">دست اول کی شروع کنه؟</p>
     </div>
 
-    <button id="restart" data-i18n="restart">↻ بازی جدید</button>
-    <button id="menu-btn" data-i18n="menu">☰ منوی اصلی</button>
+    <button id="restart" data-i18n="restart" data-icon="refresh">بازی جدید</button>
+    <button id="menu-btn" data-i18n="menu" data-icon="home">منوی اصلی</button>
 
     <!-- پنجره‌ی راهنما -->
     <div id="rules-overlay" class="overlay hidden">
         <div class="overlay-card">
-            <h2 data-i18n="rulesTitle">📖 راهنمای بازی</h2>
+            <h2 data-i18n="rulesTitle" data-icon="book">راهنمای بازی</h2>
             <ol>
                 <li data-i18n="rules1"></li>
                 <li data-i18n="rules2"></li>
                 <li data-i18n="rules3"></li>
                 <li data-i18n="rules4"></li>
                 <li data-i18n="rules5"></li>
+                <li data-i18n="rules6"></li>
+                <li data-i18n="rules7"></li>
             </ol>
             <button id="rules-close" data-i18n="gotIt">فهمیدم</button>
         </div>
@@ -150,9 +191,9 @@
 
     <!-- پنجره‌ی پشتیبانی -->
     <div id="support-overlay" class="overlay hidden">
-                    <a class="donate-btn" href="https://reymit.ir/parsap13" target="_blank" rel="noopener" data-i18n="donate">☕ حمایت مالی از بازی</a>
+                    <a class="donate-btn" href="https://reymit.ir/parsap13" target="_blank" rel="noopener" data-i18n="donate" data-icon="heart">حمایت مالی از بازی</a>
         <div class="overlay-card">
-            <h2 data-i18n="supportTitle">📧 پشتیبانی</h2>
+            <h2 data-i18n="supportTitle" data-icon="mail">پشتیبانی</h2>
             <p data-i18n="supportText"></p>
             <a id="support-link" class="mail-link" dir="ltr" href="#"></a>
             <div class="overlay-actions">
@@ -160,6 +201,11 @@
                 <button id="support-close" data-i18n="close">بستن</button>
             </div>
         </div>
+    </div>
+
+    <!-- پنجره‌ی حساب کاربری -->
+    <div id="account-overlay" class="overlay hidden" role="dialog" aria-modal="true">
+        <div class="overlay-card" id="account-box"></div>
     </div>
 
     <!-- لینک صفحه‌های درباره‌ی ما و حریم خصوصی -->
@@ -170,6 +216,8 @@
     </footer>
 
 <script src="script.js"></script>
+<script src="online.js"></script>
+<script src="account.js"></script>
 <script src="top-menu.js"></script>
     <script src="Pwa.js"></script>
     <script src="Analytics.js"></script>
