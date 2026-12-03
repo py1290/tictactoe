@@ -1,0 +1,62 @@
+/* حساب کاربری: کارت داخل منو + پنجره‌ی ورود/پروفایل */
+
+/* آواتار */
+.av {
+    display: inline-grid; place-items: center; flex: 0 0 auto;
+    width: 44px; height: 44px; border-radius: 50%;
+    color: #fff; font-size: 22px;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.18), 0 4px 14px rgba(0,0,0,.35);
+}
+.av.big { width: 76px; height: 76px; font-size: 38px; }
+.av.guest { background: linear-gradient(135deg, #475569, #1e293b); color: #cbd5e1; }
+
+/* کارت بالای منوی همبرگری */
+body #menu-panel button.account-card {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px; margin-bottom: 6px; text-align: start;
+    border-radius: 16px; cursor: pointer;
+    background: linear-gradient(135deg, rgba(96,165,250,.18), rgba(167,139,250,.14));
+    border: 1px solid rgba(147,197,253,.35);
+    color: inherit; font: inherit;
+}
+body #menu-panel button.account-card:hover { border-color: rgba(147,197,253,.7); }
+.account-card .ac-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.account-card .ac-name { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-card .ac-sub { font-size: 12px; opacity: .7; }
+.account-card .ac-go { width: 18px; height: 18px; opacity: .6; }
+html[dir="rtl"] .account-card .ac-go { transform: scaleX(-1); }
+body.light #menu-panel button.account-card { background: linear-gradient(135deg, #e0ecff, #ede9fe); border-color: rgba(99,102,241,.3); }
+
+/* پنجره */
+#account-overlay { z-index: 80; }
+#account-overlay .overlay-card { width: min(92vw, 380px); max-height: 90vh; overflow: auto; text-align: center; }
+#account-overlay h2 { margin: 0 0 14px; }
+.acc-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(255,255,255,.07); margin-bottom: 14px; }
+#account-overlay .acc-tabs button { flex: 1; margin: 0; padding: 9px 6px; border-radius: 10px; border: 0; background: transparent; box-shadow: none; opacity: .7; }
+#account-overlay .acc-tabs button.on { background: rgba(96,165,250,.28); opacity: 1; }
+.acc-field { display: block; text-align: start; margin-bottom: 10px; font-size: 13px; opacity: .95; }
+.acc-field span { display: block; margin-bottom: 4px; opacity: .8; }
+#account-overlay input {
+    width: 100%; box-sizing: border-box; padding: 11px 12px; border-radius: 12px;
+    border: 1px solid rgba(147,197,253,.35); background: rgba(255,255,255,.07);
+    color: inherit; font: inherit; font-size: 16px; direction: ltr; text-align: start;
+}
+#account-overlay input:focus { outline: 2px solid #60a5fa; outline-offset: 1px; }
+body.light #account-overlay input { background: #fff; }
+.acc-err { min-height: 1.3em; margin: 4px 0 8px; color: #fca5a5; font-size: 13px; }
+body.light .acc-err { color: #b91c1c; }
+.acc-hint { margin: 10px 0 0; font-size: 12px; opacity: .65; }
+#account-overlay .acc-link { margin-top: 6px; background: transparent; border: 0; box-shadow: none; opacity: .75; font-size: 13px; }
+.acc-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+.acc-stats div { padding: 10px 4px; border-radius: 14px; background: rgba(255,255,255,.07); }
+.acc-stats b { display: block; font-size: 22px; }
+.acc-stats small { opacity: .7; }
+.acc-badge { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 99px; font-size: 12px; background: rgba(52,211,153,.18); color: #6ee7b7; }
+body.light .acc-badge { color: #047857; }
+.acc-avs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; justify-items: center; margin: 8px 0 14px; }
+#account-overlay .acc-avs button { padding: 0; margin: 0; border: 0; background: none; box-shadow: none; border-radius: 50%; }
+#account-overlay .acc-avs button.on .av { box-shadow: 0 0 0 3px #60a5fa, 0 0 16px rgba(96,165,250,.7); }
+.acc-label { text-align: start; font-size: 13px; opacity: .75; margin-top: 10px; }
+.acc-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
+#account-overlay .acc-actions button { padding: 11px 20px; font-size: 15px; min-width: 110px; }
+#account-overlay .overlay-card { padding-bottom: 18px; }
