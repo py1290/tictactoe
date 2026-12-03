@@ -62,13 +62,13 @@ const translations = {
     fa: {
         title: "بازی دوز",
         modeQuestion: "چطوری می‌خوای بازی کنی؟",
-        modeTwo: "👥 دو نفره",
+        modeTwo: "دو نفره",
         tagline: "بازی دوز · ساده، جذاب، بی‌پایان!",
         modeTwoT: "بازی دونفره",
         modeTwoS: "با دوستت روی همین دستگاه بازی کن",
         modeBotT: "بازی با بات",
         modeBotS: "با هوش مصنوعی رقابت کن",
-        modeBot: "🤖 تک نفره (با بات)",
+        modeBot: "تک نفره (با بات)",
         levelQuestion: "سطح بات رو انتخاب کن:",
         easy: "آسون",
         medium: "متوسط",
@@ -76,30 +76,32 @@ const translations = {
         sideQuestion: "با کدوم مهره بازی می‌کنی؟",
         draw: "مساوی",
         startTitle: "دست اول کی شروع کنه؟",
-        restart: "↻ بازی جدید",
-        menu: "☰ منوی اصلی",
+        restart: "بازی جدید",
+        menu: "منوی اصلی",
         turn: "نوبت:",
-        botSuffix: " (بات 🤖)",
+        botSuffix: " (بات)",
         youSuffix: " (شما)",
         you: "تو",
         bot: "بات",
         moveInfo: "حرکت جابجایی: {n} از {limit}",
-        winTwo: "{p} برنده شد! 🎉",
-        winYou: "تو برنده شدی! 🎉",
-        winBot: "بات برنده شد! 🤖",
-        winDraw: "مساوی شد! 🤝",
-        rulesTitle: "📖 راهنمای بازی",
+        winTwo: "{p} برنده شد!",
+        winYou: "تو برنده شدی!",
+        winBot: "بات برنده شد!",
+        winDraw: "مساوی شد!",
+        rulesTitle: "راهنمای بازی",
         rules1: "هر بازیکن ۳ مهره داره. اول به نوبت مهره‌هاتون رو روی خونه‌های خالی بذارید.",
         rules2: "بعد از اینکه هر دو نفر ۳ مهره گذاشتید، جابجایی شروع می‌شه: روی یکی از مهره‌های خودت کلیک کن، بعد روی هر خونه‌ی خالی.",
         rules3: "هر کس ۳ مهره‌اش رو توی یه خط (افقی، عمودی یا مورب) بچینه، برنده‌ست.",
         rules4: "اگه بعد از {limit} حرکت جابجایی کسی نبرده باشه، بازی مساوی می‌شه.",
         rules5: "فقط دست اول انتخاب می‌کنی کی شروع کنه؛ از دست بعد، بازنده‌ی دست قبل شروع می‌کنه (اگه مساوی شد، شروع‌کننده عوض می‌شه).",
+        rules6: "بازی آنلاین: یه اتاق بساز و کدش رو برای دوستت بفرست، یا «حریف تصادفی» رو بزن. توی بازی آنلاین مهره‌ها و نوبت‌ها برای هر دو نفر یکسانه.",
+        rules7: "با ساخت حساب (نام کاربری و رمز)، اسم و آواتارت به حریف نشون داده میشه و برد و باخت‌هات ذخیره میشه. بدون حساب هم می‌تونی بازی کنی.",
         gotIt: "فهمیدم",
-        supportTitle: "📧 پشتیبانی",
+        supportTitle: "پشتیبانی",
         supportText: "اگه مشکلی دیدی یا پیشنهادی داری، به این ایمیل پیام بده:",
         supportSubject: "پشتیبانی بازی دوز",
         copyEmail: "کپی ایمیل",
-        copied: "کپی شد ✓",
+        copied: "کپی شد",
         close: "بستن",
         tipTheme: "تغییر تم",
         tipSound: "صدا",
@@ -108,18 +110,86 @@ const translations = {
         tipHelp: "راهنما",
         footerAbout: "درباره‌ی ما",
         footerPrivacy: "حریم خصوصی",
-                donate: "☕ حمایت مالی از بازی",
+                donate: "حمایت مالی از بازی",
+        // --- حساب کاربری ---
+        accGuestName: "مهمان",
+        accGuestSub: "ورود یا ساخت حساب",
+        accTitle: "حساب کاربری",
+        accLogin: "ورود",
+        accSignup: "ساخت حساب",
+        accUsername: "نام کاربری",
+        accPassword: "رمز عبور",
+        accUsernamePh: "مثلاً ali_2026",
+        accPasswordPh: "حداقل ۶ حرف",
+        accGuest: "ادامه به‌عنوان مهمان",
+        accHintLocal: "حساب‌ها الان فقط روی همین دستگاه ذخیره میشن.",
+        accHintServer: "اگه رمزت رو فراموش کنی راه بازیابی نداره؛ ایمیل ازت نمی‌گیریم.",
+        accWorking: "لطفاً صبر کن…",
+        accErrUser: "نام کاربری باید ۳ تا ۱۶ حرف انگلیسی، عدد یا _ باشه.",
+        accErrPass: "رمز عبور باید حداقل ۶ حرف باشه.",
+        accErrPassEmpty: "رمز عبور رو وارد کن.",
+        accErrTaken: "این نام کاربری قبلاً گرفته شده.",
+        accErrBad: "نام کاربری یا رمز اشتباهه.",
+        accErrNetwork: "به سرور وصل نشدیم. اینترنتت رو چک کن (ممکنه با VPN درست بشه).",
+        accErrServer: "مشکلی توی سرور پیش اومد. چند لحظه دیگه دوباره امتحان کن.",
+        accErrRate: "تلاش‌های زیاد. چند دقیقه صبر کن و دوباره امتحان کن.",
+        accErrConfirm: "تنظیم سرور درست نیست (تأیید ایمیل باید خاموش باشه).",
+        accErrEmail: "سرور این نام کاربری رو قبول نکرد (تنظیم دامنه‌ی ایمیل رو چک کن).",
+        accErrCrypto: "این مرورگر از ساخت حساب پشتیبانی نمی‌کنه.",
+        accWelcome: "خوش اومدی",
+        accWins: "برد",
+        accLosses: "باخت",
+        accDraws: "مساوی",
+        accAvatar: "آواتار",
+        accLogout: "خروج از حساب",
+        accOnDevice: "فقط روی این دستگاه",
+        accOnServer: "همگام روی سرور",
+        accStatsSub: "{w} برد · {l} باخت",
+        accClose: "بستن",
+        // --- بازی آنلاین ---
+        modeOnlineT: "بازی آنلاین",
+        modeOnlineS: "با یه نفر از راه دور بازی کن",
+        opponent: "حریف",
+        oppSuffix: " (حریف)",
+        winOpp: "{p} برنده شد!",
+        onlineTitle: "بازی آنلاین",
+        onlineCreate: "ساخت اتاق و دعوت دوست",
+        onlineJoin: "ورود",
+        onlineCodePh: "کد اتاق",
+        onlineRandom: "پیدا کردن حریف تصادفی",
+        onlineBack: "بازگشت",
+        onlineCancel: "انصراف",
+        onlineRoomCode: "کد اتاق",
+        onlineCopyLink: "کپی لینک دعوت",
+        onlineCopied: "لینک کپی شد",
+        onlineLoading: "در حال آماده‌سازی…",
+        onlineWaitingFriend: "منتظر ورود دوستت هستیم… کد یا لینک رو براش بفرست.",
+        onlineJoining: "در حال اتصال به اتاق…",
+        onlineSearching: "در حال جستجوی حریف…",
+        onlineErrCode: "کد اتاق باید ۵ حرف یا عدد باشه.",
+        onlineErrNotFound: "اتاقی با این کد پیدا نشد. کد رو دوباره چک کن.",
+        onlineErrFull: "این اتاق پره (حریف داره).",
+        onlineErrServer: "به سرور آنلاین وصل نشدیم. اینترنتت رو چک کن (ممکنه با VPN درست بشه).",
+        onlineErrLib: "فایل بازی آنلاین بارگذاری نشد. اینترنتت رو چک کن.",
+        onlineErrTimeout: "اتصال برقرار نشد. اینترنت هر دو نفر رو چک کن و دوباره امتحان کن.",
+        onlineErrLobby: "الان حریفی پیدا نشد. چند لحظه دیگه دوباره امتحان کن، یا با کد اتاق بازی کن.",
+        onlineErrDesync: "یه پیام نامعتبر از حریف اومد. بازی رو دوباره شروع کنید.",
+        onlineYouAre: "تو {p} هستی",
+        onlineWaitRematch: "منتظر حریف برای بازی جدید…",
+        onlineOppRematch: "حریف بازی جدید می‌خواد. دکمه‌ی «بازی جدید» رو بزن.",
+        onlineOppLeft: "حریف از بازی رفت. برای شروع دوباره، به منوی اصلی برگرد.",
+        onlineLost: "ارتباط با حریف قطع شد. برای شروع دوباره، به منوی اصلی برگرد.",
     },
     en: {
         title: "Tic-Tac-Toe",
         modeQuestion: "How do you want to play?",
-        modeTwo: "👥 Two players",
+        modeTwo: "Two players",
         tagline: "Tic-Tac-Toe · Simple, addictive, endless!",
         modeTwoT: "Two players",
         modeTwoS: "Play locally with a friend",
         modeBotT: "Play vs bot",
         modeBotS: "Challenge the AI opponent",
-        modeBot: "🤖 Single player (vs bot)",
+        modeBot: "Single player (vs bot)",
         levelQuestion: "Choose the bot level:",
         easy: "Easy",
         medium: "Medium",
@@ -127,30 +197,32 @@ const translations = {
         sideQuestion: "Which piece do you want to play?",
         draw: "Draw",
         startTitle: "Who starts the first game?",
-        restart: "↻ New game",
-        menu: "☰ Main menu",
+        restart: "New game",
+        menu: "Main menu",
         turn: "Turn:",
-        botSuffix: " (Bot 🤖)",
+        botSuffix: " (Bot)",
         youSuffix: " (You)",
         you: "You",
         bot: "Bot",
         moveInfo: "Move phase: {n} of {limit}",
-        winTwo: "{p} wins! 🎉",
-        winYou: "You win! 🎉",
-        winBot: "Bot wins! 🤖",
-        winDraw: "It's a draw! 🤝",
-        rulesTitle: "📖 How to play",
+        winTwo: "{p} wins!",
+        winYou: "You win!",
+        winBot: "Bot wins!",
+        winDraw: "It's a draw!",
+        rulesTitle: "How to play",
         rules1: "Each player has 3 pieces. Take turns placing them on empty cells.",
         rules2: "Once both players have placed 3 pieces, the move phase begins: click one of your pieces, then click any empty cell.",
         rules3: "Whoever gets their 3 pieces in a line (horizontal, vertical or diagonal) wins.",
         rules4: "If nobody wins after {limit} moves in the move phase, the game is a draw.",
         rules5: "You only choose who starts the first game; after that, the loser of the previous game starts (after a draw, the starter switches).",
+        rules6: "Online play: create a room and send its code to a friend, or press “Random opponent”. Pieces and turns are the same for both players.",
+        rules7: "With an account (username and password) your name and avatar are shown to your opponent and your wins and losses are saved. You can also play without one.",
         gotIt: "Got it",
-        supportTitle: "📧 Support",
+        supportTitle: "Support",
         supportText: "Found a bug or have a suggestion? Send me an email:",
         supportSubject: "Tic-Tac-Toe support",
         copyEmail: "Copy email",
-        copied: "Copied ✓",
+        copied: "Copied",
         close: "Close",
         tipTheme: "Change theme",
         tipSound: "Sound",
@@ -159,7 +231,75 @@ const translations = {
         tipHelp: "Help",
         footerAbout: "About",
         footerPrivacy: "Privacy Policy",
-                donate: "☕ Support the game",
+                donate: "Support the game",
+        // --- account ---
+        accGuestName: "Guest",
+        accGuestSub: "Log in or create an account",
+        accTitle: "Account",
+        accLogin: "Log in",
+        accSignup: "Sign up",
+        accUsername: "Username",
+        accPassword: "Password",
+        accUsernamePh: "e.g. ali_2026",
+        accPasswordPh: "At least 6 characters",
+        accGuest: "Continue as guest",
+        accHintLocal: "Accounts are currently stored on this device only.",
+        accHintServer: "If you forget your password it cannot be recovered; we do not ask for an email.",
+        accWorking: "Please wait…",
+        accErrUser: "The username must be 3–16 letters, digits or _.",
+        accErrPass: "The password must be at least 6 characters.",
+        accErrPassEmpty: "Enter your password.",
+        accErrTaken: "This username is already taken.",
+        accErrBad: "Wrong username or password.",
+        accErrNetwork: "Could not reach the server. Check your internet (a VPN may help).",
+        accErrServer: "The server had a problem. Try again in a moment.",
+        accErrRate: "Too many attempts. Wait a few minutes and try again.",
+        accErrConfirm: "Server setup problem (email confirmation must be turned off).",
+        accErrEmail: "The server rejected this username (check the email domain setting).",
+        accErrCrypto: "This browser cannot create accounts.",
+        accWelcome: "Welcome",
+        accWins: "Wins",
+        accLosses: "Losses",
+        accDraws: "Draws",
+        accAvatar: "Avatar",
+        accLogout: "Log out",
+        accOnDevice: "This device only",
+        accOnServer: "Synced to the server",
+        accStatsSub: "{w} wins · {l} losses",
+        accClose: "Close",
+        // --- online play ---
+        modeOnlineT: "Play online",
+        modeOnlineS: "Play with someone far away",
+        opponent: "Opponent",
+        oppSuffix: " (Opponent)",
+        winOpp: "{p} wins!",
+        onlineTitle: "Play online",
+        onlineCreate: "Create a room & invite a friend",
+        onlineJoin: "Join",
+        onlineCodePh: "Room code",
+        onlineRandom: "Find a random opponent",
+        onlineBack: "Back",
+        onlineCancel: "Cancel",
+        onlineRoomCode: "Room code",
+        onlineCopyLink: "Copy invite link",
+        onlineCopied: "Link copied",
+        onlineLoading: "Getting ready…",
+        onlineWaitingFriend: "Waiting for your friend… send them the code or the link.",
+        onlineJoining: "Connecting to the room…",
+        onlineSearching: "Looking for an opponent…",
+        onlineErrCode: "The room code must be 5 letters or digits.",
+        onlineErrNotFound: "No room with this code. Check the code and try again.",
+        onlineErrFull: "This room is full.",
+        onlineErrServer: "Could not reach the online server. Check your internet (a VPN may help).",
+        onlineErrLib: "The online module failed to load. Check your internet.",
+        onlineErrTimeout: "Could not connect. Check both players' internet and try again.",
+        onlineErrLobby: "No opponent found right now. Try again in a moment, or play with a room code.",
+        onlineErrDesync: "Received an invalid message from the opponent. Please start a new game.",
+        onlineYouAre: "You are {p}",
+        onlineWaitRematch: "Waiting for the opponent to start a new game…",
+        onlineOppRematch: "The opponent wants a new game. Press “New game”.",
+        onlineOppLeft: "The opponent left. Go back to the main menu to start again.",
+        onlineLost: "Connection to the opponent was lost. Go back to the main menu to start again.",
     },
 };
 
@@ -190,9 +330,22 @@ let gameMode = null;                  // "two" یا "bot"
 let setupDone = false;                // یعنی منوها تموم شدن
 let difficulty = "hard";              // "easy" | "medium" | "hard"
 let humanPlayer = "X";                // مهره‌ی انسان در حالت تک نفره
-let botPlayer = "O";                  // مهره‌ی بات
+let botPlayer = "O";                   // مهره‌ی بات
 let botBusy = false;                  // وقتی بات داره فکر می‌کنه، کلیک انسان نادیده گرفته می‌شه
 let botTimer = null;
+let opponentName = null;              // آنلاین: اسم حریف (اگه حساب داشته باشه)
+let opponentAvatar = null;
+let onlineAlive = false;              // آنلاین: ارتباط با حریف برقراره؟ (online.js مقدارش رو عوض می‌کنه)
+
+// توابع آنلاین: online.js بعداً جایگزینشون می‌کنه. اگه اون فایل لود نشه،
+// این نسخه‌های خالی باعث می‌شن بقیه‌ی بازی بدون خطا کار کنه.
+var onlineSend = function () {};
+var onlineLeave = function () {};
+var onlineRefresh = function () {};
+var onlineRequestRematch = function () {};
+// حساب کاربری: account.js جایگزینشون می‌کنه
+var onGameResult = function () {};
+var accountRefresh = function () {};
 let lastStarter = null;               // کی دست قبل شروع کرده (null = هنوز دست اول شروع نشده)
 
 // امتیازها (تا وقتی به منوی اصلی برنگردی حفظ می‌شن)
@@ -245,7 +398,7 @@ function playTone(freq, duration, type, delay) {
 const sounds = {
     place: function () { playTone(440, 0.12); },
     select: function () { playTone(660, 0.08); },
-    move: function () { playTone(520, 0.12); },
+        move: function () { playTone(520, 0.12); },
     win: function () {
         [523, 659, 784, 1047].forEach(function (f, i) {
             playTone(f, 0.2, "triangle", i * 0.15);
@@ -264,7 +417,8 @@ const sounds = {
 
 function setSound(on) {
     soundOn = on;
-    soundToggle.textContent = on ? "🔊" : "🔇";
+    soundToggle.textContent = "";
+    soundToggle.dataset.icon = on ? "volume" : "mute";
     try {
         localStorage.setItem("sound", on ? "on" : "off");
     } catch (e) {}
@@ -301,6 +455,10 @@ function updateTurn() {
 
     if (gameMode === "bot") {
         text += currentPlayer === botPlayer ? t("botSuffix") : t("youSuffix");
+    } else if (gameMode === "online") {
+        text += currentPlayer === humanPlayer
+            ? t("youSuffix")
+            : (opponentName ? " (" + opponentName + ")" : t("oppSuffix"));
     }
 
     turnText.textContent = text;
@@ -321,11 +479,12 @@ function updateMoveInfo() {
 
 // امتیازشمار
 function updateScoreboard() {
-    if (gameMode === "bot") {
+    if (gameMode === "bot" || gameMode === "online") {
+        const rival = gameMode === "online" ? (opponentName || t("opponent")) : t("bot");
         labelX.textContent =
-            (humanPlayer === "X" ? t("you") : t("bot")) + " (X)";
+            (humanPlayer === "X" ? t("you") : rival) + " (X)";
         labelO.textContent =
-            (humanPlayer === "O" ? t("you") : t("bot")) + " (O)";
+            (humanPlayer === "O" ? t("you") : rival) + " (O)";
     } else {
         labelX.textContent = "X";
         labelO.textContent = "O";
@@ -338,16 +497,29 @@ function updateScoreboard() {
 
 // پیام برنده / مساوی (از روی winnerInfo ساخته می‌شه تا با عوض شدن زبان هم درست بمونه)
 function updateWinnerText() {
+    let kind = "";   // win | lose | draw  (آیکونش توی icons.css کشیده میشه)
+
     if (winnerInfo === null) {
         winnerText.textContent = "";
     } else if (winnerInfo.type === "draw") {
         winnerText.textContent = t("winDraw");
+        kind = "draw";
     } else if (gameMode === "bot") {
-        winnerText.textContent =
-            winnerInfo.winner === botPlayer ? t("winBot") : t("winYou");
+        const botWon = winnerInfo.winner === botPlayer;
+        winnerText.textContent = botWon ? t("winBot") : t("winYou");
+        kind = botWon ? "lose" : "win";
+    } else if (gameMode === "online") {
+        const iWon = winnerInfo.winner === humanPlayer;
+        winnerText.textContent = iWon
+            ? t("winYou")
+            : t("winOpp").replace("{p}", opponentName || t("opponent"));
+        kind = iWon ? "win" : "lose";
     } else {
         winnerText.textContent = t("winTwo").replace("{p}", winnerInfo.winner);
+        kind = "win";
     }
+
+    winnerText.dataset.kind = kind;
 }
 
 // آرایه‌ی board رو روی دکمه‌ها نشون می‌ده
@@ -363,6 +535,9 @@ function render(winLine) {
 
         button.disabled = gameOver;
     });
+
+    // آنلاین: «بازی جدید» فقط وقتی دست تموم شده و حریف هنوز وصله فعاله
+    restartButton.disabled = gameMode === "online" && (!gameOver || !onlineAlive);
 }
 
 function playWinnerAnimation() {
@@ -376,18 +551,25 @@ function playWinnerAnimation() {
 // ۶) پایان بازی و تغییر نوبت
 // ============================================================
 
+// نتیجه‌ی بازی‌های تک‌نفره و آنلاین رو برای آمار حساب می‌فرسته (دونفره‌ی محلی حساب نمیشه)
+function reportResult(kind) {
+    if (gameMode === "bot" || gameMode === "online") onGameResult(kind);
+}
+
 function endGame(winLine) {
     const winner = board[winLine[0]];
     gameOver = true;
     scores[winner]++;
     winnerInfo = { type: "win", winner: winner };
+    reportResult(winner === humanPlayer ? "win" : "loss");
 
     render(winLine);
     updateScoreboard();
     updateWinnerText();
     playWinnerAnimation();
 
-    if (gameMode === "bot" && winner === botPlayer) {
+    if ((gameMode === "bot" && winner === botPlayer) ||
+        (gameMode === "online" && winner !== humanPlayer)) {
         sounds.lose();
     } else {
         sounds.win();
@@ -398,6 +580,7 @@ function endDraw() {
     gameOver = true;
     scores.draw++;
     winnerInfo = { type: "draw" };
+    reportResult("draw");
 
     render(null);
     updateScoreboard();
@@ -443,12 +626,17 @@ function finishTurn(kind) {
 function handleCellClick(i) {
     if (!gameStarted || gameOver || botBusy) return;
 
+    const online = gameMode === "online";
+    // آنلاین: فقط وقتی نوبت خودمه و حریف وصله
+    if (online && (currentPlayer !== humanPlayer || !onlineAlive)) return;
+
     // فاز ۱: گذاشتن مهره (هر نفر ۳ مهره)
     if (counts[currentPlayer] < 3) {
         if (board[i] !== "") return;
 
         board[i] = currentPlayer;
         counts[currentPlayer]++;
+        if (online) onlineSend({ t: "place", to: i });
         finishTurn("place");
         return;
     }
@@ -464,11 +652,42 @@ function handleCellClick(i) {
 
     // کلیک روی خانه‌ی خالی بعد از انتخاب = حرکت
     if (selectedIndex !== null && board[i] === "") {
-        board[selectedIndex] = "";
+        const from = selectedIndex;
+        board[from] = "";
         board[i] = currentPlayer;
         selectedIndex = null;
+        if (online) onlineSend({ t: "move", from: from, to: i });
         finishTurn("move");
     }
+}
+
+// آنلاین: حرکتی که حریف فرستاده رو روی صفحه‌ی خودمون اجرا می‌کنه.
+// همه‌چیز چک می‌شه تا اگه پیام خراب یا تقلبی بود، بازی خراب نشه.
+function applyRemoteMove(msg) {
+    if (gameMode !== "online" || !gameStarted || gameOver) return false;
+
+    const opp = other(humanPlayer);
+    if (currentPlayer !== opp) return false;
+
+    const to = msg.to;
+    if (!Number.isInteger(to) || to < 0 || to > 8 || board[to] !== "") return false;
+
+    if (counts[opp] < 3) {
+        if (msg.t !== "place") return false;
+        board[to] = opp;
+        counts[opp]++;
+        finishTurn("place");
+        return true;
+    }
+
+    const from = msg.from;
+    if (msg.t !== "move" || !Number.isInteger(from) || from < 0 || from > 8 || board[from] !== opp) {
+        return false;
+    }
+    board[from] = "";
+    board[to] = opp;
+    finishTurn("move");
+    return true;
 }
 
 buttons.forEach(function (button, i) {
@@ -579,8 +798,7 @@ function search(b, cnt, player, depth, alpha, beta, bot) {
 
 function randomItem(list) {
     return list[Math.floor(Math.random() * list.length)];
-}
-
+    }
 // انتخاب حرکت بات بر اساس سطح
 function chooseBotMove() {
     const moves = getMoves(board, botPlayer, counts);
@@ -727,19 +945,27 @@ function resetBoardState() {
     updateWinnerText();
 }
 
+// شروع‌کننده‌ی دست بعد (باید قبل از خالی کردن صفحه صدا زده بشه)
+function computeNextStarter() {
+    if (lastStarter === null) return null;
+    if (winnerInfo !== null && winnerInfo.type === "win") {
+        return other(winnerInfo.winner);   // بازنده شروع می‌کنه
+    }
+    return other(lastStarter);             // مساوی یا بازی نیمه‌کاره: نوبتی
+}
+
 // بازی جدید: همون حالت و تنظیمات، فقط دوباره شروع‌کننده رو انتخاب می‌کنی
 restartButton.addEventListener("click", function () {
     if (!setupDone) return;
 
-    // قبل از خالی کردن صفحه، شروع‌کننده‌ی دست بعد رو مشخص می‌کنیم
-    let nextStarter = null;
-    if (lastStarter !== null) {
-        if (winnerInfo !== null && winnerInfo.type === "win") {
-            nextStarter = other(winnerInfo.winner);   // بازنده شروع می‌کنه
-        } else {
-            nextStarter = other(lastStarter);         // مساوی یا بازی نیمه‌کاره: نوبتی
-        }
+    // آنلاین: باید هر دو نفر موافق باشن (online.js هماهنگ می‌کنه)
+    if (gameMode === "online") {
+        if (gameOver && onlineAlive) onlineRequestRematch();
+        return;
     }
+
+    // قبل از خالی کردن صفحه، شروع‌کننده‌ی دست بعد رو مشخص می‌کنیم
+    const nextStarter = computeNextStarter();
 
     resetBoardState();
 
@@ -750,6 +976,7 @@ restartButton.addEventListener("click", function () {
 
 // منوی اصلی: همه‌چیز از اول، امتیازها هم صفر می‌شن
 menuButton.addEventListener("click", function () {
+    onlineLeave();        // اگه آنلاین بودیم ارتباط رو می‌بنده (تعریفش توی online.js)
     resetBoardState();
 
     gameMode = null;
@@ -851,6 +1078,10 @@ function applyStaticTexts() {
     document.querySelectorAll("[data-i18n-title]").forEach(function (el) {
         el.title = t(el.dataset.i18nTitle);
     });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
+        el.placeholder = t(el.dataset.i18nPlaceholder);
+    });
 }
 
 function setLanguage(newLang) {
@@ -868,6 +1099,8 @@ function setLanguage(newLang) {
     updateScoreboard();
     updateWinnerText();
     updateSupportLink();
+    onlineRefresh();      // متن‌های بخش آنلاین (تعریفش توی online.js)
+    accountRefresh();     // متن‌های حساب کاربری (تعریفش توی account.js)
 
     try {
         localStorage.setItem("lang", newLang);
@@ -884,7 +1117,8 @@ langToggle.addEventListener("click", function () {
 // ============================================================
 function setTheme(isLight) {
     document.body.classList.toggle("light", isLight);
-    themeToggle.textContent = isLight ? "☀️" : "🌙";
+    themeToggle.textContent = "";
+    themeToggle.dataset.icon = isLight ? "sun" : "moon";
     try {
         localStorage.setItem("theme", isLight ? "light" : "dark");
     } catch (e) {}
