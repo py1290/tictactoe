@@ -4,9 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>حریم خصوصی</title>
+    <meta name="description" content="سیاست حریم خصوصی بازی دوز: اطلاعات جمع‌آوری‌شده، بازی آنلاین، و حساب کاربری اختیاری.">
     <link rel="stylesheet" href="pages.css">
 </head>
-<body data-title-fa="حریم خصوصی | بازی دوز" data-title-en="Privacy Policy | Tic-Tac-Toe">
+<body data-title-fa="بازی دوز | حریم خصوصی" data-title-en="Privacy Policy | Tic-Tac-Toe">
     <main class="page">
         <div class="topbar">
             <a href="index.html"><span class="fa">← بازگشت به بازی</span><span class="en">← Back to the game</span></a>
@@ -15,21 +16,29 @@
 
         <article class="fa" lang="fa" dir="rtl">
             <h1>سیاست حریم خصوصی</h1>
-            <p class="updated">آخرین به‌روزرسانی: ۱۹ مهر ۱۴۰۵ (۱۱ اکتبر ۲۰۲۶)</p>
+            <p class="updated">آخرین بروزرسانی: ۱۴ آذر ۱۴۰۵ (۵ دسامبر ۲۰۲۶)</p>
 
             <h2>اطلاعاتی که جمع نمی‌کنیم</h2>
-            <p>این بازی حساب کاربری، ثبت‌نام یا فرم ندارد و اطلاعات شخصی شما (مثل نام، ایمیل یا موقعیت مکانی) را جمع‌آوری نمی‌کند.</p>
+            <p>ساخت حساب کاربری در این بازی اختیاریه و بدون حساب هم می‌تونی کامل بازی کنی. ما اطلاعات شخصی شما (مثل نام واقعی، ایمیل، شماره تلفن یا موقعیت مکانی) را جمع‌آوری نمی‌کنیم.</p>
 
             <h2>اطلاعاتی که روی دستگاه شما ذخیره می‌شود</h2>
-            <p>بازی فقط چند تنظیم ساده را با <code>localStorage</code> روی مرورگر خودتان نگه می‌دارد: تم (روشن یا تیره)، روشن یا خاموش بودن صدا و زبان انتخابی. این اطلاعات روی دستگاه شما می‌ماند و برای ما ارسال نمی‌شود. می‌توانید با پاک کردن داده‌های سایت از مرورگر، آن‌ها را حذف کنید.</p>
-            <p>امتیازها و وضعیت بازی فقط در حافظه‌ی همان صفحه هستند و با بستن یا رفرش کردن صفحه پاک می‌شوند.</p>
+            <p>بازی فقط چند تنظیم ساده را با <code>localStorage</code> در مرورگر خودتان نگه می‌دارد: تم (روشن یا تیره)، وضعیت صدا و زبان. می‌توانید با پاک کردن داده‌های سایت از مرورگر، آن‌ها را حذف کنید. این اطلاعات ارسال نمی‌شود و برای ما قابل دسترسی نیست.</p>
+            <p>امتیازها و وضعیت بازی فقط در حافظه‌ی همان صفحه هستند و با بستن یا رفرش کردن صفحه پاک می‌شوند. آمار حساب کاربری (در صورت ساخت حساب) جداگانه و طبق بخش «حساب کاربری» پایین نگهداری می‌شود.</p>
+
+            <h2>حساب کاربری (اختیاری)</h2>
+            <p>برای ساخت حساب فقط «نام کاربری» و «رمز عبور» لازم است؛ ایمیل، شماره تلفن یا نام واقعی نمی‌گیریم. رمز عبور شما هیچ‌وقت از دستگاه‌تان خارج نمی‌شود: ابتدا روی دستگاه به یک کلید رمزنگاری‌شده تبدیل می‌شود و سرور فقط یک هش نمک‌دار از آن را نگه می‌دارد. اگر سرور بازی تنظیم نشده باشد، حساب‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p>
+            <p>در حالت آنلاین، این اطلاعات روی سرور ذخیره می‌شود: نام کاربری، هش رمز، آواتار، امتیاز و شمار برد/باخت/مساوی، فهرست دوستان و درخواست‌های دوستی، و نشست‌های ورود. نام کاربری و امتیاز شما در جدول رتبه‌بندی برای همه دیده می‌شود و دوستان می‌توانند ببینند که آنلاین هستید یا نه. چون ایمیل نمی‌گیریم، بازیابی رمز فراموش‌شده ممکن نیست. می‌توانید هر زمان از بخش حساب، گزینه‌ی «حذف حساب» را بزنید تا حساب و داده‌هایتان برای همیشه پاک شود.</p>
+
+            <h2>بازی آنلاین، دوستان و چت</h2>
+            <p>در «بازی آنلاین» حرکت‌های دو بازیکن از طریق یک سرور واسط (روی سرویس Cloudflare Workers) رد و بدل می‌شود. این سرور فقط کد اتاق و پیام‌های بازی را در لحظه به حریف می‌رساند و آن‌ها را ذخیره نمی‌کند. آدرس IP شما برای حریف نمایش داده نمی‌شود، ولی مثل هر وب‌سایت دیگری برای سرویس‌دهنده‌ی واسط (Cloudflare) قابل مشاهده است.</p>
+            <p>در بازی آنلاین می‌توانید استیکر، جمله‌ی آماده یا پیام کوتاه برای حریف بفرستید. این پیام‌ها فقط به حریف شما می‌رسند، ذخیره نمی‌شوند، و می‌توانید چت حریف را بی‌صدا کنید. لطفاً مودب باشید و اطلاعات شخصی نفرستید. نام کاربری شما (در صورت داشتن حساب) برای حریف نمایش داده می‌شود. نتیجه‌ی بازی‌های آنلاین فقط زمانی برای رتبه‌بندی حساب می‌شود که هر دو بازیکن نتیجه‌ی یکسانی را گزارش کنند.</p>
 
             <h2>سرویس‌های شخص ثالث</h2>
-            <p>سرویسی که سایت روی آن میزبانی می‌شود ممکن است اطلاعات فنی معمول بازدیدها (مثل آدرس IP) را در گزارش‌های خودش نگه دارد. این بخش تحت کنترل ما نیست و به سیاست همان سرویس بستگی دارد.</p>
-            <p>اگر در این سایت تبلیغات نمایش داده شود، شبکه‌ی تبلیغاتی ممکن است از کوکی‌ها برای نمایش تبلیغات استفاده کند. در آن صورت این صفحه به‌روز می‌شود و اطلاعات لازم را در همین‌جا اضافه می‌کنیم.</p>
+            <p>سرویسی که این سایت را میزبانی می‌کند ممکن است اطلاعات فنی بازدیدها (مثل آدرس IP) را در لاگ‌های خودش نگه دارد؛ این بخش تحت کنترل ما نیست و به سیاست همان سرویس بستگی دارد. برای شمارش ساده‌ی بازدیدها از سرویس GoatCounter استفاده می‌شود که بدون کوکی کار می‌کند و اطلاعات شخصی شما را ردیابی نمی‌کند.</p>
+            <p>اگر روی این سایت تبلیغات نمایش داده شود، ممکن است شبکه‌ی تبلیغاتی از کوکی‌ها برای نمایش آگهی استفاده کند. در آن صورت همین‌جا اطلاعات لازم را اضافه می‌کنیم.</p>
 
             <h2>کودکان</h2>
-            <p>بازی برای همه‌ی سنین مناسب است و از هیچ کاربری اطلاعاتی جمع‌آوری نمی‌کند.</p>
+            <p>بازی برای همه‌ی سنین مناسب است. ما عمداً اطلاعاتی از هیچ کاربری، از جمله کودکان، جمع‌آوری نمی‌کنیم و فقط نام کاربری انتخابی در حساب اختیاری ذخیره می‌شود؛ بنابراین لطفاً در نام کاربری اطلاعات شخصی وارد نکنید.</p>
 
             <h2>تغییرات این متن</h2>
             <p>ممکن است این صفحه را به‌روز کنیم. تاریخ آخرین تغییر بالای صفحه نوشته شده است.</p>
@@ -43,21 +52,29 @@
 
         <article class="en" lang="en" dir="ltr">
             <h1>Privacy Policy</h1>
-            <p class="updated">Last updated: October 11, 2026</p>
+            <p class="updated">Last updated: December 5, 2026</p>
 
             <h2>Information we don't collect</h2>
-            <p>This game has no accounts, sign-up or forms, and it does not collect your personal information (such as name, email or location).</p>
+            <p>Creating an account in this game is optional, and you can play fully without one. We do not collect your personal information (such as real name, email, phone number or location).</p>
 
             <h2>Information stored on your device</h2>
-            <p>The game keeps a few simple settings in your own browser using <code>localStorage</code>: the theme (light or dark), whether sound is on or off, and your chosen language. This stays on your device and is not sent to us. You can remove it by clearing the site's data in your browser.</p>
-            <p>Scores and the state of the current game exist only in the page's memory and disappear when you close or refresh the page.</p>
+            <p>The game keeps a few simple settings in your own browser using <code>localStorage</code>: the theme (light or dark), the sound setting and the language. You can remove them by clearing the site's data in your browser. This information is not sent anywhere and is not accessible to us.</p>
+            <p>Scores and the state of the current game exist only in the page's memory and disappear when you close or refresh the page. Account stats (if you create an account) are kept separately, as described in the “Accounts” section below.</p>
+
+            <h2>Accounts (optional)</h2>
+            <p>Creating an account needs only a username and a password — no email, phone number or real name. Your password never leaves your device: it is first turned into a cryptographic key on your device, and the server stores only a salted hash of it. If the game's server is not configured, accounts live only on your device.</p>
+            <p>In online mode the server stores: your username, the password hash, avatar, rating and win/loss/draw counts, your friends list and friend requests, and login sessions. Your username and rating appear on the public leaderboard, and your friends can see whether you are online. Since we do not collect an email, a forgotten password cannot be recovered. You can press “Delete account” in the account window at any time to erase your account and its data permanently.</p>
+
+            <h2>Online play, friends and chat</h2>
+            <p>In “Play online” the moves of the two players are passed through a relay server (running on Cloudflare Workers). It only forwards the room code and game messages to your opponent in real time and does not store them. Your IP address is not shown to your opponent, but, as with any website, it is visible to the relay provider (Cloudflare).</p>
+            <p>During an online game you can send stickers, preset phrases or a short message to your opponent. These messages go only to your opponent, are not stored, and you can mute the opponent's chat. Please be polite and do not share personal information. Your username (if you have an account) is shown to your opponent. An online result counts towards the ranking only when both players report the same result.</p>
 
             <h2>Third-party services</h2>
-            <p>The service that hosts this site may keep ordinary technical records of visits (such as IP addresses) in its own logs. This is outside our control and depends on that service's own policy.</p>
-            <p>If ads are shown on this site, the ad network may use cookies to display ads. In that case we will update this page and add the relevant details here.</p>
+            <p>The service that hosts this site may keep ordinary technical records of visits (such as IP addresses) in its own logs; this is outside our control and depends on that service's policy. We use GoatCounter to count visits in a simple way; it works without cookies and does not track your personal information.</p>
+            <p>If ads are shown on this site, the ad network may use cookies to display ads. In that case we will update this page with the required information.</p>
 
             <h2>Children</h2>
-            <p>The game is suitable for all ages and does not collect information from any user.</p>
+            <p>The game is suitable for all ages. We do not intentionally collect information from any user, including children; only the username chosen for an optional account is stored, so please do not put personal information in a username.</p>
 
             <h2>Changes to this policy</h2>
             <p>We may update this page. The date of the last change is shown at the top.</p>
