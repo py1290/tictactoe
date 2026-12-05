@@ -1,5 +1,5 @@
 // ============================================================
-// بازی آنلاین (PeerJS / WebRTC)
+// بازی آنلاین (سرور واسط WebSocket، یا PeerJS/WebRTC به‌عنوان جایگزین)
 //   • ساخت اتاق با کد ۵ حرفی + لینک دعوت
 //   • ورود با کد
 //   • پیدا کردن حریف تصادفی (بدون سرور اختصاصی)
@@ -29,6 +29,7 @@
     var DEAD_AFTER = 16000;        // بدون هیچ پیامی تا این مدت = ارتباط قطع شده
     // فایل کتابخانه: اول کنار بازی، بعد از CDN (برای وقتی که فایل محلی نیست)
     var PEER_SOURCES = [
+        "relay-peer.js",            // سرور واسط خودمون (اگه آدرسش توی فایل تنظیم شده باشه)
         "peerjs.min.js",
         "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
         "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
@@ -76,6 +77,8 @@
             rematchOpp: false,
             lastSeen: 0,
             pendingFail: null,
+            g: null,               // شناسه‌ی بازی (برای ثبت نتیجه روی رتبه‌بندی)
+            round: 0,
         };
     }
 
@@ -213,6 +216,14 @@
 
     // ---------- پروفایل (اسم حساب کاربری که به حریف نشون داده میشه) ----------
     var welcomeProfile = null;
+    var welcomeG = null;
+    function randomGid() {
+        var a = new Uint8Array(6), s = "";
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+        else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+        for (var j = 0; j < a.length; j++) s += ("0" + a[j].toString(16)).slice(-2);
+        return s;
+    }
     function myProfile() {
         try { return typeof window.accountPublic === "function" ? window.accountPublic() : null; } catch (e) { return null; }
     }
@@ -270,6 +281,10 @@
                 }
                 break;
 
+            case "chat":
+                if (typeof window.chatReceive === "function") window.chatReceive(d);
+                break;
+
             case "bye":
                 opponentGone("onlineOppLeft");
                 break;
@@ -305,6 +320,7 @@
 
     // ---------- شروع بازی ----------
     function startRound(first) {
+        st.round++;
         st.rematchMe = false;
         st.rematchOpp = false;
         resetBoardState();
@@ -315,6 +331,7 @@
     function startOnlineGame(piece) {
         st.phase = "playing";
         st.lastSeen = Date.now();
+        st.round = 1;
         onlineAlive = true;
 
         gameMode = "online";
@@ -373,8 +390,9 @@
 
             st.conn = conn;
             st.role = "host";
+            st.g = randomGid();
             attach(conn);
-            try { conn.send({ t: "welcome", p: myProfile() }); } catch (e) {}
+            try { conn.send({ t: "welcome", p: myProfile(), g: st.g }); } catch (e) {}
 
             // اگه مهمان تایید نکرد، دوباره آزاد میشیم
             later(function () {
@@ -390,6 +408,7 @@
     // ---------- مهمان ----------
     function becomeGuest(conn) {
         setOpp(welcomeProfile);
+        st.g = (typeof welcomeG === "string" && /^[A-Za-z0-9]{6,20}$/.test(welcomeG)) ? welcomeG : null;
         st.conn = conn;
         st.role = "guest";
         attach(conn);
@@ -418,7 +437,7 @@
         st.pendingFail = function (reason) { fin(reason); };
         conn.on("data", function (d) {
             if (finished || !d) return;
-            if (d.t === "welcome") { welcomeProfile = d.p; fin("welcome"); }
+            if (d.t === "welcome") { welcomeProfile = d.p; welcomeG = d.g; fin("welcome"); }
             else if (d.t === "busy") fin("busy");
         });
         conn.on("close", function () { fin("fail"); });
@@ -443,6 +462,8 @@
             if (tok === token) fail("onlineErrLib");
         });
     }
+
+    var inviteCb = null;
 
     // ---------- ساخت اتاق ----------
     function randomCode() {
@@ -478,6 +499,7 @@
                 el.code.textContent = code;
                 showWait(true);
                 setMsg("onlineWaitingFriend");
+                if (inviteCb) { var f = inviteCb; inviteCb = null; try { f(code); } catch (e) {} }
             });
             peer.on("connection", onIncoming);
             peer.on("error", function (e) {
@@ -660,6 +682,27 @@
         }).catch(function () {});
     });
 
+    // ---------- توابعی که account.js (دوستان) صدا می‌زنه ----------
+    // بازیکن توی منوی اصلی یا منوی آنلاین باشه آزاده؛ وسط بازی یا انتخاب سطح «مشغوله»
+    window.onlineBusy = function () {
+        return el.modeMenu.classList.contains("hidden") && el.menu.classList.contains("hidden");
+    };
+    window.onlineJoinCode = function (code) {
+        code = normalizeCode(code);
+        if (!code || window.onlineBusy()) return false;
+        joinRoom(code);
+        return true;
+    };
+    window.onlineInviteCreate = function (cb) {
+        if (window.onlineBusy()) return false;
+        inviteCb = cb;
+        createRoom(0);
+        return true;
+    };
+    window.onlineGameKey = function () {
+        return st.g && st.phase === "playing" ? st.g + "-" + st.round : null;
+    };
+
     // ---------- توابعی که script.js صدا می‌زنه ----------
     window.onlineSend = send;
     window.onlineRequestRematch = requestRematch;
@@ -679,6 +722,7 @@
         gameModeOnlineReset();
         opponentName = null;
         welcomeProfile = null;
+        welcomeG = null;
     };
     function gameModeOnlineReset() {
         if (gameMode === "online") gameMode = null;
