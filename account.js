@@ -1,17 +1,16 @@
-// حساب کاربری: ساخت حساب / ورود / پروفایل / آمار
-// پیش‌فرض: حساب روی همین دستگاه ذخیره میشه (رمز با PBKDF2 هش میشه، خودش ذخیره نمیشه).
-// اگه SUPABASE_URL و SUPABASE_KEY (کلید عمومی anon) رو پر کنی، حساب‌ها روی سرور و همگام میشن.
+// حساب کاربری، رتبه‌بندی، دوستان و دعوت به بازی
+//  • بدون آدرس سرور (config.js خالی): حساب فقط روی همین دستگاه ذخیره میشه (رمز هش‌شده).
+//  • با آدرس سرور: حساب آنلاینه (از هر دستگاه)، رتبه‌بندی، دوستان و دعوت فعال میشن.
 (function () {
     "use strict";
 
-    var SUPABASE_URL = "";            // مثلاً "https://abcd1234.supabase.co"
-    var SUPABASE_KEY = "";            // فقط کلید anon/public (هرگز service_role)
-    var EMAIL_DOMAIN = "@players.tictactoe.app";
-
     var LS_ACC = "ttt_accounts_v1";
-    var LS_SES = "ttt_session_v1";
+    var LS_SES = "ttt_session_v2";
     var NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
-    var useServer = !!(SUPABASE_URL && SUPABASE_KEY);
+
+    var RELAY = String(window.TTT_RELAY_URL || (window.TTT_CONFIG && window.TTT_CONFIG.relay) || "").replace(/\/+$/, "");
+    var API = RELAY.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
+    var SERVER = !!RELAY;
 
     var AVATARS = [
         { i: "bolt",   c: ["#38bdf8", "#6366f1"] },
@@ -24,11 +23,13 @@
         { i: "heart",  c: ["#f472b6", "#be123c"] }
     ];
 
-    var user = null;                   // { name, avatar, stats:{w,l,d} }
+    var user = null;                  // { name, avatar, stats:{w,l,d}, rating }
+    var token = null;                 // فقط در حالت سرور
     var tab = "login";
     var busy = false;
     var errKey = "";
-    var syncTimer = null;
+    var social = { ws: null, ok: false, state: { friends: [], incoming: [], outgoing: [] }, retry: 0, timer: null, ping: null };
+    var inviteTimer = null;
 
     function $(id) { return document.getElementById(id); }
     function tr(k) { return typeof t === "function" ? t(k) : k; }
@@ -39,192 +40,244 @@
         } catch (e) {}
         return null;
     }
+    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
     function cleanStats(s) {
         s = s || {};
         function n(x) { x = parseInt(x, 10); return x > 0 ? Math.min(x, 1e6) : 0; }
         return { w: n(s.w), l: n(s.l), d: n(s.d) };
     }
     function avatarIndex(a) { a = parseInt(a, 10); return a >= 0 && a < AVATARS.length ? a : 0; }
-
-    function avatarHTML(idx, big) {
-        if (idx === null) return '<span class="av guest' + (big ? " big" : "") + '"><i class="gl" style="--ic:var(--i-user)"></i></span>';
+    function fromMe(me) {
+        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000 };
+    }
+    function avatarHTML(idx, big, small) {
+        var cls = "av" + (big ? " big" : "") + (small ? " sm" : "");
+        if (idx === null) return '<span class="' + cls + ' guest"><i class="gl" style="--ic:var(--i-user)"></i></span>';
         var a = AVATARS[avatarIndex(idx)];
-        return '<span class="av' + (big ? " big" : "") + '" style="background:linear-gradient(135deg,' + a.c[0] + "," + a.c[1] +
-            ')"><i class="gl" style="--ic:var(--i-' + a.i + ')"></i></span>';
+        return '<span class="' + cls + '" style="background:linear-gradient(135deg,' + a.c[0] + "," + a.c[1] + ')"><i class="gl" style="--ic:var(--i-' + a.i + ')"></i></span>';
+    }
+    function ico(name) { return '<i class="gl" style="--ic:var(--i-' + name + ')"></i>'; }
+
+    // ---------- پیام کوتاه ----------
+    var toastTimer = null;
+    function toast(msg) {
+        var el = $("toast");
+        if (!el) { el = document.createElement("div"); el.id = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 3500);
     }
 
-    // ---------- هش رمز (فقط حالت محلی) ----------
+    // ---------- رمز ----------
     function toHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
     function fromHex(h) { var a = new Uint8Array(h.length / 2); for (var i = 0; i < a.length; i++) a[i] = parseInt(h.substr(i * 2, 2), 16); return a; }
-    function hashPass(pass, saltHex) {
+    function derive(pass, saltBytes) {
         var c = window.crypto && window.crypto.subtle;
         if (!c) return Promise.reject({ key: "accErrCrypto" });
-        var enc = new TextEncoder().encode(pass);
-        return c.importKey("raw", enc, "PBKDF2", false, ["deriveBits"]).then(function (k) {
-            return c.deriveBits({ name: "PBKDF2", salt: fromHex(saltHex), iterations: 150000, hash: "SHA-256" }, k, 256);
+        return c.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveBits"]).then(function (k) {
+            return c.deriveBits({ name: "PBKDF2", salt: saltBytes, iterations: 150000, hash: "SHA-256" }, k, 256);
         }).then(toHex);
     }
-    function randomSalt() {
-        var a = new Uint8Array(16);
-        window.crypto.getRandomValues(a);
-        return toHex(a);
-    }
+    // کلید رمز برای سرور: خود رمز هیچ‌وقت از دستگاه خارج نمیشه
+    function passKey(name, pass) { return derive(pass, new TextEncoder().encode("ttt-v1:" + name.toLowerCase())); }
 
     // ---------- حالت محلی ----------
     var local = {
         signup: function (name, pass) {
-            var db = ls(LS_ACC) || {};
-            var key = name.toLowerCase();
+            var db = ls(LS_ACC) || {}, key = name.toLowerCase();
             if (db[key]) return Promise.reject({ key: "accErrTaken" });
             if (!window.crypto || !window.crypto.getRandomValues) return Promise.reject({ key: "accErrCrypto" });
-            var salt = randomSalt();
-            return hashPass(pass, salt).then(function (h) {
+            var s = new Uint8Array(16); window.crypto.getRandomValues(s);
+            var salt = toHex(s);
+            return derive(pass, s).then(function (h) {
                 db = ls(LS_ACC) || {};
                 if (db[key]) throw { key: "accErrTaken" };
                 db[key] = { name: name, salt: salt, hash: h, avatar: 0, stats: { w: 0, l: 0, d: 0 } };
                 ls(LS_ACC, db);
-                return { name: name, avatar: 0, stats: { w: 0, l: 0, d: 0 } };
+                return { name: name, avatar: 0, stats: { w: 0, l: 0, d: 0 }, rating: 1000 };
             });
         },
         login: function (name, pass) {
-            var db = ls(LS_ACC) || {};
-            var rec = db[name.toLowerCase()];
+            var rec = (ls(LS_ACC) || {})[name.toLowerCase()];
             if (!rec) return Promise.reject({ key: "accErrBad" });
-            return hashPass(pass, rec.salt).then(function (h) {
+            return derive(pass, fromHex(rec.salt)).then(function (h) {
                 if (h !== rec.hash) throw { key: "accErrBad" };
-                return { name: rec.name, avatar: avatarIndex(rec.avatar), stats: cleanStats(rec.stats) };
+                return { name: rec.name, avatar: avatarIndex(rec.avatar), stats: cleanStats(rec.stats), rating: 1000 };
             });
         },
         save: function () {
-            var db = ls(LS_ACC) || {};
-            var rec = user && db[user.name.toLowerCase()];
+            var db = ls(LS_ACC) || {}, rec = user && db[user.name.toLowerCase()];
             if (!rec) return;
-            rec.avatar = user.avatar;
-            rec.stats = user.stats;
+            rec.avatar = user.avatar; rec.stats = user.stats;
             ls(LS_ACC, db);
         }
     };
 
-    // ---------- حالت سرور (Supabase Auth) ----------
-    var tokens = null;                 // { access, refresh, exp }
-    function api(path, method, body, bearer) {
-        return fetch(SUPABASE_URL.replace(/\/+$/, "") + path, {
-            method: method,
-            headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + (bearer || SUPABASE_KEY) },
+    // ---------- حالت سرور ----------
+    function api(path, method, body) {
+        return fetch(API + path, {
+            method: method || "GET",
+            headers: { "Content-Type": "application/json", Authorization: token ? "Bearer " + token : "" },
             body: body ? JSON.stringify(body) : undefined
         }).then(function (r) {
-            return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; },
-                                 function () { return { ok: r.ok, status: r.status, j: {} }; });
+            return r.json().then(function (j) { return { ok: r.ok, status: r.status, j: j || {} }; }, function () { return { ok: r.ok, status: r.status, j: {} }; });
         }, function () { throw { key: "accErrNetwork" }; });
     }
     function serverError(r) {
-        var m = String((r.j && (r.j.msg || r.j.message || r.j.error_description || r.j.error)) || "").toLowerCase();
+        if (r.status === 409) return { key: "accErrTaken" };
+        if (r.status === 401) return { key: "accErrBad" };
         if (r.status === 429) return { key: "accErrRate" };
-        if (r.status >= 500) return { key: "accErrServer" };
-        if (m.indexOf("already") >= 0 || m.indexOf("registered") >= 0) return { key: "accErrTaken" };
-        if (m.indexOf("invalid login") >= 0 || m.indexOf("credentials") >= 0) return { key: "accErrBad" };
-        if (m.indexOf("password") >= 0) return { key: "accErrPass" };
-        if (m.indexOf("email") >= 0) return { key: "accErrEmail" };
+        if (r.status === 400) return { key: "accErrUser" };
         return { key: "accErrServer" };
     }
-    function fromSession(j) {
-        if (!j || !j.access_token || !j.user) return null;
-        tokens = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
-        var md = j.user.user_metadata || {};
-        return { name: md.username || "", avatar: avatarIndex(md.avatar), stats: cleanStats(md.stats) };
-    }
-    var remote = {
-        signup: function (name, pass) {
-            return api("/auth/v1/signup", "POST", {
-                email: name.toLowerCase() + EMAIL_DOMAIN, password: pass,
-                data: { username: name, avatar: 0, stats: { w: 0, l: 0, d: 0 } }
-            }).then(function (r) {
-                if (!r.ok) throw serverError(r);
-                var u = fromSession(r.j);
-                if (!u) throw { key: "accErrConfirm" };
-                return u;
-            });
-        },
-        login: function (name, pass) {
-            return api("/auth/v1/token?grant_type=password", "POST", { email: name.toLowerCase() + EMAIL_DOMAIN, password: pass })
-                .then(function (r) {
-                    if (!r.ok) throw serverError(r);
-                    return fromSession(r.j);
-                });
-        },
-        save: function () {
-            clearTimeout(syncTimer);
-            syncTimer = setTimeout(function () {
-                if (!user || !tokens) return;
-                ensureToken().then(function () {
-                    return api("/auth/v1/user", "PUT", { data: { avatar: user.avatar, stats: user.stats } }, tokens.access);
-                }).catch(function () {});
-            }, 1500);
-        }
-    };
-    function ensureToken() {
-        if (!tokens) return Promise.reject();
-        if (tokens.exp - Date.now() > 60000) return Promise.resolve();
-        return api("/auth/v1/token?grant_type=refresh_token", "POST", { refresh_token: tokens.refresh }).then(function (r) {
-            if (!r.ok) throw { key: "accErrBad" };
-            fromSession(r.j);
-            persistSession();
+    function serverAuth(path, name, pass) {
+        return passKey(name, pass).then(function (k) { return api(path, "POST", { u: name, k: k }); }).then(function (r) {
+            if (!r.ok) throw serverError(r);
+            token = r.j.token;
+            return fromMe(r.j.me);
         });
     }
-    var backend = useServer ? remote : local;
+    var remote = {
+        signup: function (n, p) { return serverAuth("/api/signup", n, p); },
+        login: function (n, p) { return serverAuth("/api/login", n, p); }
+    };
+    var backend = SERVER ? remote : local;
 
-    function persistSession() {
+    function persist() {
         if (!user) { ls(LS_SES, null); return; }
-        ls(LS_SES, { server: useServer, name: user.name, tokens: useServer ? tokens : null });
+        ls(LS_SES, { server: SERVER, name: user.name, token: SERVER ? token : null });
     }
-    function restoreSession() {
+    function restore() {
         var s = ls(LS_SES);
-        if (!s || !s.name || s.server !== useServer) return;
-        if (useServer) {
-            if (!s.tokens || !s.tokens.refresh) return;
-            tokens = s.tokens;
-            user = { name: String(s.name), avatar: 0, stats: { w: 0, l: 0, d: 0 } };
-            ensureToken().then(function () {
-                return api("/auth/v1/user", "GET", null, tokens.access);
-            }).then(function (r) {
-                if (!r.ok) throw 0;
-                var md = (r.j && r.j.user_metadata) || {};
-                user = { name: md.username || user.name, avatar: avatarIndex(md.avatar), stats: cleanStats(md.stats) };
-                renderAll();
-            }).catch(function () { /* آفلاین: با اطلاعات قبلی می‌مونیم */ });
+        if (!s || !s.name || s.server !== SERVER) return;
+        if (SERVER) {
+            if (!s.token) return;
+            token = s.token;
+            user = { name: String(s.name), avatar: 0, stats: { w: 0, l: 0, d: 0 }, rating: 1000 };
+            api("/api/me").then(function (r) {
+                if (r.status === 401) { logout(true); return; }
+                if (r.ok) { user = fromMe(r.j.me); renderAll(); }
+            }).catch(function () {});
+            connectSocial();
         } else {
             var rec = (ls(LS_ACC) || {})[String(s.name).toLowerCase()];
-            if (rec) user = { name: rec.name, avatar: avatarIndex(rec.avatar), stats: cleanStats(rec.stats) };
+            if (rec) user = { name: rec.name, avatar: avatarIndex(rec.avatar), stats: cleanStats(rec.stats), rating: 1000 };
         }
     }
 
-    // ---------- رابط ----------
-    function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+    // ---------- شبکه‌ی اجتماعی (دوستان و دعوت) ----------
+    function connectSocial() {
+        if (!SERVER || !user || !token || social.ws) return;
+        var ws;
+        try { ws = new WebSocket(RELAY + "/social"); } catch (e) { return; }
+        social.ws = ws;
+        ws.onopen = function () { ws.send(JSON.stringify({ k: "auth", token: token })); };
+        ws.onmessage = function (ev) {
+            var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+            onSocial(m);
+        };
+        ws.onclose = ws.onerror = function () {
+            if (social.ws !== ws) return;
+            social.ws = null; social.ok = false;
+            clearInterval(social.ping);
+            renderBadge(); renderFriends();
+            if (user && token) {
+                social.retry = Math.min(social.retry + 1, 5);
+                clearTimeout(social.timer);
+                social.timer = setTimeout(connectSocial, 2000 * Math.pow(2, social.retry - 1));
+            }
+        };
+    }
+    function disconnectSocial() {
+        clearTimeout(social.timer); clearInterval(social.ping);
+        var ws = social.ws; social.ws = null; social.ok = false; social.retry = 0;
+        social.state = { friends: [], incoming: [], outgoing: [] };
+        try { if (ws) ws.close(); } catch (e) {}
+    }
+    function socialSend(o) {
+        if (social.ws && social.ws.readyState === 1) { try { social.ws.send(JSON.stringify(o)); return true; } catch (e) {} }
+        return false;
+    }
+    function onSocial(m) {
+        switch (m.k) {
+            case "state":
+                social.ok = true; social.retry = 0;
+                clearInterval(social.ping);
+                social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
+                social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
+                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; }
+                renderCard(); renderBadge(); renderFriends();
+                if (!$("account-overlay").classList.contains("hidden")) renderOverlay();
+                break;
+            case "auth-fail": logout(true); break;
+            case "err": {
+                var map = { nouser: "frErrNouser", self: "frErrSelf", already: "frErrAlready", sent: "frErrSent", limit: "frErrLimit", capped: "frErrCapped" };
+                if (map[m.c]) toast(tr(map[m.c]));
+                break;
+            }
+            case "invite": onInvite(m); break;
+            case "invite-fail": toast(tr("frInviteOffline").replace("{p}", m.u || "")); break;
+            case "invite-declined": toast(tr(m.why === "busy" ? "frInviteBusy" : "frInviteDeclined").replace("{p}", m.from || "")); break;
+            case "result-applied": {
+                var d = parseInt(m.d, 10) || 0;
+                toast(tr("ratingDelta").replace("{d}", (d > 0 ? "+" : "") + d));
+                break;
+            }
+        }
+    }
 
+    // ---------- پنجره‌ها ----------
+    function overlay(id) {
+        var o = $(id);
+        if (!o) {
+            o = document.createElement("div");
+            o.id = id; o.className = "overlay hidden";
+            o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true");
+            o.innerHTML = '<div class="overlay-card" id="' + id + '-box"></div>';
+            document.body.appendChild(o);
+        }
+        o.classList.add("acc-ov");
+        return o;
+    }
+    function open(id, render) { var o = overlay(id); render(); o.classList.remove("hidden"); }
+    function close(id) { var o = $(id); if (o) o.classList.add("hidden"); }
+    function isOpen(id) { var o = $(id); return o && !o.classList.contains("hidden"); }
+
+    // کارت بالای منو
     function renderCard() {
         var card = $("account-card");
         if (!card) return;
-        var sub = user ? tr("accStatsSub").replace("{w}", user.stats.w).replace("{l}", user.stats.l) : tr("accGuestSub");
+        var sub = user ? (SERVER ? tr("accRating") + " " + user.rating + " · " : "") + tr("accStatsSub").replace("{w}", user.stats.w).replace("{l}", user.stats.l) : tr("accGuestSub");
         card.innerHTML = avatarHTML(user ? user.avatar : null) +
             '<span class="ac-text"><span class="ac-name">' + esc(user ? user.name : tr("accGuestName")) + '</span><span class="ac-sub">' + esc(sub) + "</span></span>" +
             '<i class="gl ac-go" style="--ic:var(--i-chevron)"></i>';
+        var lb = $("lb-row"), fr = $("friends-row");
+        if (lb) lb.querySelector(".lb").textContent = tr("menuLb");
+        if (fr) fr.querySelector(".lb").textContent = tr("menuFriends");
+    }
+    function renderBadge() {
+        var b = $("friends-badge");
+        if (!b) return;
+        var n = social.state.incoming.length;
+        b.textContent = n; b.classList.toggle("hidden", !n);
     }
 
     function renderOverlay() {
-        var box = $("account-box");
-        if (!box) return;
+        var box = $("account-overlay-box") || (overlay("account-overlay"), $("account-overlay-box"));
         var h;
         if (user) {
             var avs = AVATARS.map(function (a, i) {
                 return '<button type="button" data-av="' + i + '" class="' + (i === user.avatar ? "on" : "") + '" aria-label="' + tr("accAvatar") + " " + (i + 1) + '">' + avatarHTML(i) + "</button>";
             }).join("");
-            h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" +
-                avatarHTML(user.avatar, true) +
+            h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" + avatarHTML(user.avatar, true) +
                 '<h3 style="margin:10px 0 2px">' + esc(user.name) + "</h3>" +
-                '<span class="acc-badge">' + tr(useServer ? "accOnServer" : "accOnDevice") + "</span>" +
+                '<span class="acc-badge">' + tr(SERVER ? "accOnServer" : "accOnDevice") + "</span>" +
+                (SERVER ? '<div class="acc-rating">' + tr("accRating") + ": <b>" + user.rating + "</b></div>" : "") +
                 '<div class="acc-stats"><div><b>' + user.stats.w + "</b><small>" + tr("accWins") + "</small></div><div><b>" + user.stats.l + "</b><small>" + tr("accLosses") + "</small></div><div><b>" + user.stats.d + "</b><small>" + tr("accDraws") + "</small></div></div>" +
                 '<div class="acc-label">' + tr("accAvatar") + '</div><div class="acc-avs">' + avs + "</div>" +
-                '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + '</button><button type="button" id="acc-close">' + tr("accClose") + "</button></div>";
+                '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + '</button><button type="button" id="acc-close">' + tr("accClose") + "</button></div>" +
+                (SERVER ? '<button type="button" class="acc-link danger" id="acc-delete" data-icon="trash">' + tr("accDelete") + "</button>" : "");
         } else {
             h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" +
                 '<div class="acc-tabs"><button type="button" data-tab="login" class="' + (tab === "login" ? "on" : "") + '">' + tr("accLogin") + '</button><button type="button" data-tab="signup" class="' + (tab === "signup" ? "on" : "") + '">' + tr("accSignup") + "</button></div>" +
@@ -234,34 +287,155 @@
                 '<p class="acc-err" id="acc-err" role="alert">' + (errKey ? tr(errKey) : "") + "</p>" +
                 '<div class="acc-actions"><button type="submit" id="acc-submit" data-icon="' + (tab === "login" ? "user" : "check") + '">' + tr(tab === "login" ? "accLogin" : "accSignup") + "</button></div></form>" +
                 '<button type="button" class="acc-link" id="acc-close">' + tr("accGuest") + "</button>" +
-                '<p class="acc-hint">' + tr(useServer ? "accHintServer" : "accHintLocal") + "</p>";
+                '<p class="acc-hint">' + tr(SERVER ? "accHintServer" : "accHintLocal") + "</p>";
         }
         box.innerHTML = h;
     }
 
-    function renderAll() { renderCard(); if (!$("account-overlay").classList.contains("hidden")) renderOverlay(); }
-    function openOverlay() { errKey = ""; renderOverlay(); $("account-overlay").classList.remove("hidden"); var u = $("acc-user"); if (u) u.focus(); }
-    function closeOverlay() { $("account-overlay").classList.add("hidden"); }
+    // --- رتبه‌بندی ---
+    function openLeaderboard() {
+        open("lb-overlay", function () {
+            $("lb-overlay-box").innerHTML = '<h2 data-icon="trophy">' + tr("lbTitle") + '</h2><p class="acc-hint" style="margin:0 0 10px">' + tr("lbSub") + '</p><div id="lb-list" class="lb-list"><p class="acc-hint">' + tr("lbLoading") + '</p></div><div class="acc-actions"><button type="button" data-close="lb-overlay">' + tr("accClose") + "</button></div>";
+        });
+        api("/api/leaderboard").then(function (r) {
+            var el = $("lb-list");
+            if (!el) return;
+            if (!r.ok) { el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; return; }
+            var rows = (r.j.top || []).map(function (x, i) {
+                var mine = user && x.n.toLowerCase() === user.name.toLowerCase();
+                var rk = i < 3 ? '<span class="rk r' + (i + 1) + '" data-icon="medal"></span>' : '<span class="rk">' + (i + 1) + "</span>";
+                return '<div class="lb-row' + (mine ? " me" : "") + '">' + rk + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.n) + '</span><span class="sc"><b>' + x.r + "</b><small>" + x.w + "-" + x.l + "-" + x.d + "</small></span></div>";
+            }).join("");
+            var foot = "";
+            if (user) foot = '<p class="lb-me">' + (r.j.me ? tr("lbYou").replace("{r}", r.j.me.rank) : tr("lbNoGames")) + "</p>";
+            else foot = '<p class="lb-me">' + tr("lbGuestHint") + '</p><div class="acc-actions"><button type="button" class="ok" data-signup="1">' + tr("nudgeCta") + "</button></div>";
+            el.innerHTML = (rows || '<p class="acc-hint">' + tr("lbEmpty") + "</p>") + foot;
+        }).catch(function () { var el = $("lb-list"); if (el) el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; });
+    }
+
+    // --- دوستان ---
+    function renderFriends() {
+        var box = $("friends-overlay-box");
+        if (!box || !isOpen("friends-overlay")) return;
+        var keep = $("fr-input"), val = keep ? keep.value : "", had = keep && document.activeElement === keep;
+        var h = '<h2 data-icon="users">' + tr("frTitle") + "</h2>";
+        if (!user) {
+            h += '<p class="acc-hint">' + tr("frNeedLogin") + '</p><div class="acc-actions"><button type="button" id="fr-login" data-icon="user">' + tr("accLogin") + '</button><button type="button" data-close="friends-overlay">' + tr("accClose") + "</button></div>";
+            box.innerHTML = h; return;
+        }
+        var S = social.state;
+        if (!social.ok) h += '<p class="acc-hint">' + tr("frConnecting") + "</p>";
+        h += '<form id="fr-form" class="fr-add"><input id="fr-input" type="text" maxlength="16" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="' + esc(tr("frAddPh")) + '"><button type="submit" data-icon="userplus" aria-label="' + esc(tr("frAddBtn")) + '"></button></form>';
+        if (S.incoming.length) {
+            h += '<div class="acc-label">' + tr("frIncoming") + "</div>" + S.incoming.map(function (x) {
+                return '<div class="fr-row">' + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.u) + '</span><button type="button" class="ok" data-fa="friend-accept" data-u="' + esc(x.u) + '">' + tr("frAccept") + '</button><button type="button" data-fa="friend-decline" data-u="' + esc(x.u) + '">' + tr("frDecline") + "</button></div>";
+            }).join("");
+        }
+        h += '<div class="acc-label">' + tr("frList") + "</div>";
+        h += S.friends.length ? S.friends.map(function (x) {
+            return '<div class="fr-row">' + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.u) + '<small class="' + (x.on ? "on" : "") + '"><i class="dot"></i>' + tr(x.on ? "frOnline" : "frOffline") + " · " + x.r + "</small></span>" +
+                (x.on ? '<button type="button" class="ok" data-invite="' + esc(x.u) + '" data-icon="swords">' + tr("frInvite") + "</button>" : "") +
+                '<button type="button" class="ic-btn" data-fa="friend-remove" data-u="' + esc(x.u) + '" aria-label="' + esc(tr("frRemove")) + '" data-icon="close"></button></div>';
+        }).join("") : '<p class="acc-hint">' + tr("frEmpty") + "</p>";
+        if (S.outgoing.length) {
+            h += '<div class="acc-label">' + tr("frOutgoing") + "</div>" + S.outgoing.map(function (u) {
+                return '<div class="fr-row"><span class="nm">' + esc(u) + '</span><button type="button" data-fa="friend-cancel" data-u="' + esc(u) + '">' + tr("frCancel") + "</button></div>";
+            }).join("");
+        }
+        h += '<div class="acc-actions" style="margin-top:12px"><button type="button" data-close="friends-overlay">' + tr("accClose") + "</button></div>";
+        box.innerHTML = h;
+        var ni = $("fr-input");
+        if (ni) { ni.value = val; if (had) ni.focus(); }
+    }
+    function openFriends() { open("friends-overlay", function () {}); renderFriends(); }
+
+    // --- دعوت دریافتی ---
+    function onInvite(m) {
+        if (!NAME_RE.test(String(m.from)) || !/^[A-Z0-9]{5}$/.test(String(m.room))) return;
+        if (typeof window.onlineBusy === "function" && window.onlineBusy()) {
+            socialSend({ k: "invite-decline", u: m.from, why: "busy" });
+            return;
+        }
+        var box = (overlay("invite-overlay"), $("invite-overlay-box"));
+        box.innerHTML = avatarHTML(m.a, true) + '<h3 style="margin:12px 0 4px">' + esc(tr("frInviteTitle").replace("{p}", m.from)) + '</h3><div class="acc-actions" style="margin-top:14px"><button type="button" class="ok" id="inv-accept" data-icon="swords">' + tr("frJoin") + '</button><button type="button" id="inv-decline">' + tr("frDecline") + "</button></div>";
+        box.dataset.from = m.from; box.dataset.room = m.room;
+        $("invite-overlay").classList.remove("hidden");
+        clearTimeout(inviteTimer);
+        inviteTimer = setTimeout(function () { close("invite-overlay"); }, 60000);
+    }
+
+    // ---------- تشویق مهمان‌ها به ساخت حساب ----------
+    var NUDGE_KEY = "ttt_nudge_v1", NUDGE_PAUSE = 3 * 864e5, guestGames = 0, sheetShown = false;
+    function nudgeSnoozed() { var t0 = ls(NUDGE_KEY); return t0 && Date.now() - t0 < NUDGE_PAUSE; }
+    function snooze() { ls(NUDGE_KEY, Date.now()); }
+    function goSignup() {
+        ["lb-overlay", "friends-overlay"].forEach(close);
+        tab = "signup"; errKey = "";
+        open("account-overlay", renderOverlay);
+        var u = $("acc-user"); if (u) u.focus();
+    }
+    function feats() {
+        var f = [["nudgeF1", "check"]];
+        if (SERVER) f.push(["nudgeF2", "trophy"], ["nudgeF3", "users"], ["nudgeF4", "message"]);
+        return f;
+    }
+    function renderNudge() {
+        var host = $("mode-menu");
+        if (!host) return;
+        var n = $("acc-nudge");
+        if (!n) {
+            n = document.createElement("div");
+            n.id = "acc-nudge";
+            host.parentNode.insertBefore(n, host);
+        }
+        n.innerHTML = '<div class="nd-title">' + ico("userplus") + "<span>" + tr("nudgeTitle") + "</span></div>" +
+            '<ul class="nd-list">' + feats().map(function (f) { return "<li>" + ico(f[1]) + "<span>" + tr(f[0]) + "</span></li>"; }).join("") + "</ul>" +
+            '<div class="nd-actions"><button type="button" id="nd-go" class="ok">' + tr("nudgeCta") + '</button><button type="button" id="nd-later">' + tr("nudgeLater") + "</button></div>";
+    }
+    function updateNudge() {
+        var n = $("acc-nudge"), host = $("mode-menu");
+        var show = !user && host && !host.classList.contains("hidden") && !nudgeSnoozed();
+        if (show && !n) { renderNudge(); n = $("acc-nudge"); }
+        if (n) n.classList.toggle("hidden", !show);
+    }
+    function showSheet() {
+        if (user || sheetShown || nudgeSnoozed()) return;
+        sheetShown = true;
+        var s = $("nudge-sheet");
+        if (!s) { s = document.createElement("div"); s.id = "nudge-sheet"; document.body.appendChild(s); }
+        s.innerHTML = '<div class="nd-title">' + ico("trophy") + "<span>" + tr("nudgeSheetTitle") + "</span></div><p>" + tr("nudgeSheetText") +
+            '</p><div class="nd-actions"><button type="button" id="ns-go" class="ok">' + tr("nudgeCta") + '</button><button type="button" id="ns-later">' + tr("nudgeLater") + "</button></div>";
+        s.classList.add("show");
+    }
+    function hideSheet() { var s = $("nudge-sheet"); if (s) s.classList.remove("show"); }
+
+    function renderAll() {
+        if ($("acc-nudge")) renderNudge();
+        renderCard(); renderBadge();
+        if (isOpen("account-overlay")) renderOverlay();
+        if (isOpen("friends-overlay")) renderFriends();
+    }
 
     function setUser(u) {
-        user = u;
-        persistSession();
-        busy = false;
-        errKey = "";
-        renderCard();
-        renderOverlay();
+        user = u; persist(); busy = false; errKey = "";
+        renderCard(); renderOverlay();
+        if (SERVER) connectSocial();
+    }
+    function logout(silent) {
+        if (SERVER && token && !silent) api("/api/logout", "POST", {}).catch(function () {});
+        disconnectSocial();
+        user = null; token = null;
+        persist(); renderAll(); renderOverlay();
     }
 
     function submit() {
         if (busy) return;
-        var name = ($("acc-user").value || "").trim();
-        var pass = $("acc-pass").value || "";
+        var name = ($("acc-user").value || "").trim(), pass = $("acc-pass").value || "";
         var fail = function (k) { errKey = k; $("acc-err").textContent = tr(k); };
         if (!NAME_RE.test(name)) return fail("accErrUser");
         if (!pass) return fail("accErrPassEmpty");
         if (tab === "signup" && pass.length < 6) return fail("accErrPass");
-        busy = true;
-        errKey = "";
+        busy = true; errKey = "";
         $("acc-err").textContent = tr("accWorking");
         $("acc-submit").disabled = true;
         backend[tab](name, pass).then(setUser, function (e) {
@@ -271,45 +445,118 @@
         });
     }
 
-    function logout() {
-        user = null; tokens = null;
-        persistSession();
-        renderCard(); renderOverlay();
+    function deleteAccount() {
+        var pass = window.prompt(tr("accDeletePrompt"));
+        if (!pass) return;
+        passKey(user.name, pass).then(function (k) { return api("/api/delete", "POST", { k: k }); }).then(function (r) {
+            if (!r.ok) throw 0;
+            logout(true);
+            close("account-overlay");
+        }).catch(function () { toast(tr("accDeleteFail")); });
     }
 
-    function save() { if (user) { backend.save(); } }
+    function save() {
+        if (!user) return;
+        if (SERVER) api("/api/avatar", "POST", { a: user.avatar }).catch(function () {});
+        else local.save();
+    }
 
     // ---------- اتصال به بقیه‌ی بازی ----------
     window.accountPublic = function () { return user ? { n: user.name } : null; };
     accountRefresh = renderAll;
     onGameResult = function (kind) {
-        if (!user) return;
-        if (kind === "win") user.stats.w++;
-        else if (kind === "loss") user.stats.l++;
-        else if (kind === "draw") user.stats.d++;
-        else return;
-        save();
-        renderCard();
+        if (!user) {
+            // مهمان: بعد از چند بازی یه یادآوری ملایم
+            if (++guestGames >= 3) setTimeout(showSheet, 1800);
+            return;
+        }
+        if (SERVER) {
+            // رتبه‌بندی فقط از بازی آنلاین با کاربر دیگه؛ سرور وقتی هر دو نفر نتیجه رو گزارش کنن حسابش می‌کنه
+            if (gameMode === "online" && typeof onlineGameKey === "function") {
+                var g = onlineGameKey();
+                if (g && typeof opponentName === "string" && opponentName) socialSend({ k: "result", g: g, opp: opponentName, res: kind });
+            }
+            return;
+        }
+        if (kind === "win") user.stats.w++; else if (kind === "loss") user.stats.l++; else if (kind === "draw") user.stats.d++; else return;
+        save(); renderCard();
     };
 
-    function init() {
-        var overlay = $("account-overlay");
-        if (!overlay) return;
-        restoreSession();
-        renderCard();
+    function svgIcon(name) { return '<span class="ic">' + ico(name) + "</span>"; }
 
-        $("account-card").addEventListener("click", openOverlay);
-        overlay.addEventListener("click", function (e) {
-            if (e.target === overlay) return closeOverlay();
+    function init() {
+        var card = $("account-card");
+        if (!card) return;
+        overlay("account-overlay");
+        restore();
+
+        if (SERVER) {
+            var lb = document.createElement("button");
+            lb.id = "lb-row"; lb.type = "button"; lb.className = "row";
+            lb.innerHTML = svgIcon("trophy") + '<span class="lb"></span>';
+            var fr = document.createElement("button");
+            fr.id = "friends-row"; fr.type = "button"; fr.className = "row";
+            fr.innerHTML = svgIcon("users") + '<span class="lb"></span><span id="friends-badge" class="badge hidden"></span>';
+            card.parentNode.insertBefore(fr, card.nextSibling);
+            card.parentNode.insertBefore(lb, card.nextSibling);
+            lb.addEventListener("click", openLeaderboard);
+            fr.addEventListener("click", openFriends);
+        }
+        renderCard(); renderBadge();
+        updateNudge();
+        setInterval(updateNudge, 600);
+
+        card.addEventListener("click", function () { errKey = ""; open("account-overlay", renderOverlay); var u = $("acc-user"); if (u) u.focus(); });
+
+        document.addEventListener("click", function (e) {
             var b = e.target.closest("button");
+            var ov = e.target.classList && e.target.classList.contains("acc-ov") ? e.target : null;
+            if (ov) { close(ov.id); return; }
             if (!b) return;
-            if (b.id === "acc-close") closeOverlay();
-            else if (b.id === "acc-logout") logout();
-            else if (b.dataset.tab) { tab = b.dataset.tab; errKey = ""; renderOverlay(); }
-            else if (b.dataset.av !== undefined && user) { user.avatar = avatarIndex(b.dataset.av); save(); renderOverlay(); renderCard(); }
+            if (b.id === "nd-go" || b.id === "ns-go" || b.dataset.signup) { hideSheet(); goSignup(); return; }
+            if (b.id === "nd-later" || b.id === "ns-later") { snooze(); hideSheet(); updateNudge(); return; }
+            if (b.dataset.close) { close(b.dataset.close); return; }
+            if (b.closest("#account-overlay")) {
+                if (b.id === "acc-close") close("account-overlay");
+                else if (b.id === "acc-logout") logout();
+                else if (b.id === "acc-delete") deleteAccount();
+                else if (b.dataset.tab) { tab = b.dataset.tab; errKey = ""; renderOverlay(); }
+                else if (b.dataset.av !== undefined && user) { user.avatar = avatarIndex(b.dataset.av); save(); renderOverlay(); renderCard(); }
+            } else if (b.closest("#friends-overlay")) {
+                if (b.id === "fr-login") { close("friends-overlay"); open("account-overlay", renderOverlay); }
+                else if (b.dataset.fa) socialSend({ k: b.dataset.fa, u: b.dataset.u });
+                else if (b.dataset.invite) {
+                    var u = b.dataset.invite;
+                    var ok = typeof window.onlineInviteCreate === "function" && window.onlineInviteCreate(function (code) {
+                        socialSend({ k: "invite", u: u, room: code });
+                        toast(tr("frInviteSent").replace("{p}", u));
+                    });
+                    if (ok) { close("friends-overlay"); } else toast(tr("frInviteBusy").replace("{p}", tr("accGuestName")));
+                }
+            } else if (b.closest("#invite-overlay")) {
+                var box = $("invite-overlay-box"), from = box.dataset.from, room = box.dataset.room;
+                clearTimeout(inviteTimer);
+                close("invite-overlay");
+                if (b.id === "inv-accept") {
+                    ["friends-overlay", "lb-overlay", "account-overlay"].forEach(close);
+                    var joined = typeof window.onlineJoinCode === "function" && window.onlineJoinCode(room);
+                    if (!joined) socialSend({ k: "invite-decline", u: from, why: "busy" });
+                } else socialSend({ k: "invite-decline", u: from, why: "no" });
+            }
         });
-        overlay.addEventListener("submit", function (e) { e.preventDefault(); submit(); });
-        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeOverlay(); });
+        document.addEventListener("submit", function (e) {
+            if (e.target.id === "acc-form") { e.preventDefault(); submit(); }
+            else if (e.target.id === "fr-form") {
+                e.preventDefault();
+                var i = $("fr-input"), v = (i.value || "").trim();
+                if (!NAME_RE.test(v)) { toast(tr("frErrNouser")); return; }
+                socialSend({ k: "friend-add", u: v });
+                i.value = "";
+            }
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") ["account-overlay", "lb-overlay", "friends-overlay"].forEach(close);
+        });
     }
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
