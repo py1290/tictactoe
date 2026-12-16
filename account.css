@@ -115,3 +115,25 @@ body.light .acc-badge { color: #047857; }
 #nudge-sheet p { margin: 0 0 10px; font-size: 13px; opacity: .85; }
 body.light #nudge-sheet { background: rgba(255,255,255,.98); }
 #acc-nudge #nd-later, #nudge-sheet #ns-later { background: rgba(255,255,255,.08); color: inherit; border: 1px solid rgba(147,197,253,.4); box-shadow: none; }
+
+/* پروفایل حریف و گزارش */
+#opp-btn {
+    position: fixed; bottom: 26px; inset-inline-end: 78px; z-index: 55;
+    width: 44px; height: 44px; border-radius: 50%; padding: 0; font-size: 20px;
+    display: grid; place-items: center; cursor: pointer; color: #e6efff;
+    border: 1px solid rgba(147,197,253,.45);
+    background: linear-gradient(135deg, rgba(16,185,129,.5), rgba(59,130,246,.5));
+    backdrop-filter: blur(8px); box-shadow: 0 6px 22px rgba(0,0,0,.45);
+}
+#opp-btn::before { margin: 0 !important; width: 1em !important; height: 1em !important; }
+#opp-btn.hidden { display: none !important; }
+.opp-head { display: flex; align-items: center; gap: 12px; text-align: start; margin-bottom: 12px; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); }
+.opp-info { min-width: 0; }
+.opp-name { font-weight: 700; font-size: 17px; overflow-wrap: anywhere; }
+.opp-ok { display: inline-flex; align-items: center; gap: 3px; margin-inline-start: 6px; font-size: 12px; font-weight: 600; color: #34d399; }
+.opp-ok .gl { width: 1em; height: 1em; }
+.opp-sub { opacity: .75; font-size: 13px; margin-top: 2px; }
+.opp-rel { margin: 4px 0 !important; align-self: center; }
+.opp-why { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.opp-why button { margin: 0 !important; padding: 11px 12px !important; font-size: 15px !important; }
+.notice-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !important; }

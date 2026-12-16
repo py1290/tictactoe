@@ -699,6 +699,9 @@
         createRoom(0);
         return true;
     };
+    window.onlineGameId = function () {
+        return st.g && st.phase === "playing" ? st.g : null;
+    };
     window.onlineGameKey = function () {
         return st.g && st.phase === "playing" ? st.g + "-" + st.round : null;
     };

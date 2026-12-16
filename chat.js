@@ -16,6 +16,34 @@
     document.body.appendChild(feed); document.body.appendChild(btn); document.body.appendChild(tray);
 
     var muted = false, lastSend = 0, lastRecv = 0;
+    var recent = [];                       // آخرین پیام‌های دریافتی (برای مدرک گزارش)
+
+    // فیلتر ساده‌ی فحش توی پیام‌های دریافتی (انگلیسی و فارسی)
+    var BAD_EN = ["fuck", "shit", "bitch", "cunt", "pussy", "nigg", "whore", "slut", "jende", "koskesh", "kosnane", "kosmadar", "kirkhar", "madarjende"];
+    var BAD_FA = ["جنده", "کسکش", "کصکش", "کسمادر", "کسننه", "کیرخر", "کیرم", "کیری", "مادرجنده", "حرومزاده", "پدرسگ", "گاییدم", "کونی"];
+    function normText(x) {
+        return String(x).toLowerCase()
+            .replace(/[\u200c\u200d\u064b-\u065f\u0640]/g, "").replace(/ك/g, "ک").replace(/ي/g, "ی").replace(/ى/g, "ی")
+            .replace(/[\s._*\-]+/g, "")
+            .replace(/[0134578]/g, function (c) { return { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t", "8": "b" }[c]; });
+    }
+    function isBad(x) {
+        var n = normText(x), i;
+        for (i = 0; i < BAD_EN.length; i++) if (n.indexOf(BAD_EN[i]) >= 0) return true;
+        for (i = 0; i < BAD_FA.length; i++) if (n.indexOf(BAD_FA[i]) >= 0) return true;
+        return false;
+    }
+    function logRecent(d) {
+        var line = "";
+        if (typeof d.s === "number") line = "[sticker " + d.s + "]";
+        else if (typeof d.q === "number" && d.q >= 0 && d.q < QUICK) line = tr("chatQ" + d.q);
+        else if (typeof d.m === "string") line = d.m.replace(/[\u0000-\u001f\u007f<>]/g, "").trim().slice(0, MAX_LEN);
+        if (!line) return;
+        recent.push(line);
+        if (recent.length > 6) recent.shift();
+    }
+    window.chatRecent = function () { return recent.slice(); };
+    window.chatSetMuted = function (v) { muted = !!v; if (muted) feed.innerHTML = ""; build(); };
 
     function build() {
         tray.innerHTML = "";
@@ -80,11 +108,14 @@
     }
 
     window.chatReceive = function (d) {
-        if (muted || !d || typeof d !== "object") return;
+        if (!d || typeof d !== "object") return;
+        logRecent(d);
+        if (muted) return;
         var now = Date.now();
         if (now - lastRecv < RECV_GAP) return;
         lastRecv = now;
         var c = contentFor(d);
+        if (c && typeof d.m === "string" && isBad(d.m)) c.textContent = "***";
         if (c) bubble(typeof opponentName !== "undefined" && opponentName ? opponentName : tr("opponent"), c, false);
     };
 
@@ -114,7 +145,7 @@
         if (on === wasOn) return;
         wasOn = on;
         btn.classList.toggle("hidden", !on);
-        if (!on) { tray.classList.add("hidden"); feed.innerHTML = ""; }
+        if (!on) { tray.classList.add("hidden"); feed.innerHTML = ""; recent = []; }
     }, 300);
 
     var prev = window.onlineRefresh;

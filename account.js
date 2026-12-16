@@ -125,6 +125,8 @@
         }, function () { throw { key: "accErrNetwork" }; });
     }
     function serverError(r) {
+        if (r.status === 403 && r.j && r.j.e === "banned") return { key: "accErrBanned", ban: r.j };
+        if (r.status === 400 && r.j && r.j.e === "badname") return { key: "accErrBadName" };
         if (r.status === 409) return { key: "accErrTaken" };
         if (r.status === 401) return { key: "accErrBad" };
         if (r.status === 429) return { key: "accErrRate" };
@@ -202,7 +204,7 @@
     function onSocial(m) {
         switch (m.k) {
             case "state":
-                social.ok = true; social.retry = 0;
+                social.ok = true; social.retry = 0; announced = "";
                 clearInterval(social.ping);
                 social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
                 social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
@@ -217,6 +219,8 @@
                 break;
             }
             case "invite": onInvite(m); break;
+            case "notice": if (typeof m.text === "string" && m.text) showNotice(m.text.slice(0, 200)); break;
+            case "peek": onPeek(m); break;
             case "invite-fail": toast(tr("frInviteOffline").replace("{p}", m.u || "")); break;
             case "invite-declined": toast(tr(m.why === "busy" ? "frInviteBusy" : "frInviteDeclined").replace("{p}", m.from || "")); break;
             case "result-applied": {
@@ -225,6 +229,113 @@
                 break;
             }
         }
+    }
+
+    // ---------- پروفایل حریف، گزارش و پیام مدیریت ----------
+    var announced = "";
+    var oppState = { phase: "idle", tries: 0, p: null, rel: "none", step: "card", doneKey: "repDone" };
+    var oppTimer = null;
+    function oppName() { return (typeof opponentName === "string" && opponentName) ? opponentName : ""; }
+    function oppGid() { return typeof window.onlineGameId === "function" ? window.onlineGameId() : null; }
+    function announce() {
+        if (!SERVER || !user || !social.ok) return;
+        var g = oppGid(), n = oppName();
+        if (!g || !n) return;
+        var key = g + "|" + n;
+        if (announced === key) return;
+        if (socialSend({ k: "game", g: g, opp: n })) announced = key;
+    }
+    function requestPeek(n) {
+        clearTimeout(oppTimer);
+        oppState.phase = "checking"; oppState.tries = n; oppState.step = "card";
+        renderOpp();
+        announce();
+        socialSend({ k: "peek", g: oppGid(), u: oppName() });
+        oppTimer = setTimeout(function () { if (oppState.phase === "checking") { oppState.phase = "fail"; renderOpp(); } }, 4000);
+    }
+    function onPeek(m) {
+        if (oppState.phase !== "checking" || String(m.u || "").toLowerCase() !== oppName().toLowerCase()) return;
+        clearTimeout(oppTimer);
+        if (m.ok && m.p) {
+            oppState.phase = "ok"; oppState.p = m.p; oppState.rel = m.rel || "none";
+            renderOpp();
+        } else if (oppState.tries < 2) {
+            var n = oppState.tries + 1;
+            oppTimer = setTimeout(function () { if (isOpen("opp-overlay") && oppState.phase === "checking") requestPeek(n); }, 1200);
+        } else { oppState.phase = "fail"; renderOpp(); }
+    }
+    function openOpp() {
+        oppState = { phase: "idle", tries: 0, p: null, rel: "none", step: "card", doneKey: "repDone" };
+        open("opp-overlay", renderOpp);
+        if (user && oppName() && oppGid()) requestPeek(0);
+    }
+    function renderOpp() {
+        var box = $("opp-overlay-box");
+        if (!box || !isOpen("opp-overlay")) return;
+        var closeBtn = '<button type="button" data-close="opp-overlay">' + tr("accClose") + "</button>";
+        var h = '<h2 data-icon="user">' + tr("oppTitle") + "</h2>";
+        var name = oppName();
+        if (!user) {
+            h += '<p class="acc-hint">' + tr("oppNeedLogin") + '</p><div class="acc-actions"><button type="button" data-opp="login" data-icon="user">' + tr("accLogin") + "</button>" + closeBtn + "</div>";
+        } else if (!name) {
+            h += '<p class="acc-hint">' + tr("oppGuest") + '</p><div class="acc-actions"><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
+        } else if (oppState.step === "report") {
+            h = '<h2 data-icon="flag">' + tr("repTitle") + "</h2><p class=\"acc-hint\">" + esc(name) + " — " + tr("repWhy") + '</p><div class="opp-why">' +
+                ["chat", "name", "cheat", "other"].map(function (w) { return '<button type="button" data-opp="why" data-why="' + w + '">' + tr("rep" + w.charAt(0).toUpperCase() + w.slice(1)) + "</button>"; }).join("") +
+                '</div><div class="acc-actions"><button type="button" data-opp="back">' + tr("repBack") + "</button></div>";
+        } else if (oppState.step === "done") {
+            h = '<h2 data-icon="check">' + tr("repTitle") + '</h2><p class="acc-hint">' + tr(oppState.doneKey) + '</p><div class="acc-actions"><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
+        } else if (oppState.phase === "checking" || oppState.phase === "idle") {
+            h += '<p class="acc-hint">' + tr("oppChecking") + "</p><div class=\"acc-actions\">" + closeBtn + "</div>";
+        } else if (oppState.phase === "fail") {
+            h += '<p class="acc-hint">' + tr("oppFail") + '</p><div class="acc-actions"><button type="button" data-opp="retry" data-icon="refresh">' + tr("oppRetry") + '</button><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
+        } else {
+            var p = oppState.p, rel = oppState.rel;
+            var sub = tr("accRating") + " " + (parseInt(p.r, 10) || 0) + " · " + tr("accStatsSub").replace("{w}", parseInt(p.w, 10) || 0).replace("{l}", parseInt(p.l, 10) || 0);
+            h += '<div class="opp-head">' + avatarHTML(avatarIndex(p.a), true) + '<div class="opp-info"><div class="opp-name">' + esc(p.n) +
+                ' <span class="opp-ok">' + ico("check") + tr("oppVerified") + '</span></div><div class="opp-sub">' + esc(sub) + "</div></div></div>";
+            var fb = rel === "friend" ? '<p class="acc-hint opp-rel">' + tr("oppFriend") + "</p>"
+                : rel === "sent" ? '<p class="acc-hint opp-rel">' + tr("oppSent") + "</p>"
+                : rel === "incoming" ? '<button type="button" class="ok" data-opp="accept" data-icon="userplus">' + tr("oppAccept") + "</button>"
+                : '<button type="button" class="ok" data-opp="add" data-icon="userplus">' + tr("oppAdd") + "</button>";
+            h += '<div class="acc-actions">' + fb + '<button type="button" data-opp="report" data-icon="flag">' + tr("oppReport") + "</button></div>" +
+                '<div class="acc-actions"><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
+        }
+        box.innerHTML = h;
+    }
+    function sendReport(why) {
+        var name = oppName();
+        if (!name) return;
+        var ctx = typeof window.chatRecent === "function" ? window.chatRecent() : [];
+        api("/api/report", "POST", { u: name, why: why, g: oppGid() || "", ctx: ctx }).then(function (r) {
+            if (r.ok) { oppState.step = "done"; oppState.doneKey = r.j.dup ? "repDup" : "repDone"; renderOpp(); }
+            else if (r.status === 429) { toast(tr("repRate")); }
+            else { toast(tr("repFail")); }
+        }).catch(function () { toast(tr("repFail")); });
+    }
+    function oppClick(b) {
+        var a = b.dataset.opp, name = oppName();
+        if (a === "login") { close("opp-overlay"); open("account-overlay", renderOverlay); }
+        else if (a === "retry") requestPeek(0);
+        else if (a === "add" && name) { socialSend({ k: "friend-add", u: name }); oppState.rel = "sent"; renderOpp(); }
+        else if (a === "accept" && name) { socialSend({ k: "friend-accept", u: name }); oppState.rel = "friend"; renderOpp(); }
+        else if (a === "report") { oppState.step = "report"; renderOpp(); }
+        else if (a === "back") { oppState.step = "card"; renderOpp(); }
+        else if (a === "why") sendReport(b.dataset.why);
+        else if (a === "mute") { if (typeof window.chatSetMuted === "function") window.chatSetMuted(true); toast(tr("chatMute")); }
+    }
+    function showNotice(text) {
+        open("notice-overlay", function () {
+            $("notice-overlay-box").innerHTML = '<h2 data-icon="shield">' + tr("noticeTitle") + '</h2><p class="acc-hint notice-text"></p><div class="acc-actions"><button type="button" id="notice-ok" class="ok" data-icon="check">' + tr("noticeOk") + "</button></div>";
+            $("notice-overlay-box").querySelector(".notice-text").textContent = text === "auto" ? tr("noticeAuto") : text;
+        });
+    }
+    function ackNotice() { socialSend({ k: "notice-ok" }); close("notice-overlay"); }
+    function oppLoop() {
+        var btn = $("opp-btn"), on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive;
+        if (btn) { btn.classList.toggle("hidden", !on); btn.title = tr("oppBtn"); btn.setAttribute("aria-label", tr("oppBtn")); }
+        if (on) announce();
+        else { announced = ""; if (isOpen("opp-overlay")) close("opp-overlay"); }
     }
 
     // ---------- پنجره‌ها ----------
@@ -441,6 +552,13 @@
         backend[tab](name, pass).then(setUser, function (e) {
             busy = false;
             var s = $("acc-submit"); if (s) s.disabled = false;
+            if (e && e.ban) {
+                var b = e.ban, txt = tr("accErrBanned") + " " +
+                    (b.until === -1 ? tr("accBannedPerm") : tr("accBannedUntil").replace("{d}", new Date(b.until).toLocaleDateString(typeof lang !== "undefined" && lang === "en" ? "en-US" : "fa-IR"))) +
+                    (b.why ? " " + tr("accBannedWhy").replace("{w}", String(b.why).slice(0, 200)) : "");
+                errKey = ""; $("acc-err").textContent = txt;
+                return;
+            }
             fail(e && e.key ? e.key : "accErrServer");
         });
     }
@@ -501,6 +619,11 @@
             card.parentNode.insertBefore(lb, card.nextSibling);
             lb.addEventListener("click", openLeaderboard);
             fr.addEventListener("click", openFriends);
+            var ob = document.createElement("button");
+            ob.id = "opp-btn"; ob.type = "button"; ob.className = "hidden"; ob.setAttribute("data-icon", "user");
+            document.body.appendChild(ob);
+            ob.addEventListener("click", openOpp);
+            setInterval(oppLoop, 400);
         }
         renderCard(); renderBadge();
         updateNudge();
@@ -511,7 +634,7 @@
         document.addEventListener("click", function (e) {
             var b = e.target.closest("button");
             var ov = e.target.classList && e.target.classList.contains("acc-ov") ? e.target : null;
-            if (ov) { close(ov.id); return; }
+            if (ov) { if (ov.id === "notice-overlay") ackNotice(); else close(ov.id); return; }
             if (!b) return;
             if (b.id === "nd-go" || b.id === "ns-go" || b.dataset.signup) { hideSheet(); goSignup(); return; }
             if (b.id === "nd-later" || b.id === "ns-later") { snooze(); hideSheet(); updateNudge(); return; }
@@ -533,6 +656,10 @@
                     });
                     if (ok) { close("friends-overlay"); } else toast(tr("frInviteBusy").replace("{p}", tr("accGuestName")));
                 }
+            } else if (b.closest("#opp-overlay")) {
+                if (b.dataset.opp) oppClick(b);
+            } else if (b.closest("#notice-overlay")) {
+                if (b.id === "notice-ok") ackNotice();
             } else if (b.closest("#invite-overlay")) {
                 var box = $("invite-overlay-box"), from = box.dataset.from, room = box.dataset.room;
                 clearTimeout(inviteTimer);
