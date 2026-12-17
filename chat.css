@@ -42,3 +42,7 @@ body.light .cb.mine { background: #dbeafe; }
 .cb-text { overflow-wrap: anywhere; }
 .cb-sticker { font-size: 30px; color: var(--sc); display: inline-grid; }
 @keyframes cbIn { from { opacity: 0; transform: translateY(8px) scale(.95); } to { opacity: 1; transform: none; } }
+
+.ct-who { background: none; border: 0; color: inherit; font-family: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 4px; }
+.cb:not(.mine) .cb-who { pointer-events: auto; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+#chat-feed .cb:not(.mine) { pointer-events: none; }

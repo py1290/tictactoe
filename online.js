@@ -262,6 +262,7 @@
 
             case "place":
             case "move":
+                if (st.phase === "playing") st.moves = (st.moves || 0) + 1;
                 if (st.phase === "playing" && !applyRemoteMove(d)) setStatus("onlineErrDesync");
                 break;
 
@@ -306,6 +307,7 @@
 
     function opponentGone(key) {
         if (st.phase !== "playing") return;
+        if (midGame() && typeof window.accountForfeit === "function") window.accountForfeit(key === "onlineOppLeft" ? "bye" : "claim");
         st.phase = "ended";
         onlineAlive = false;
         if (!gameOver) {
@@ -321,6 +323,7 @@
     // ---------- شروع بازی ----------
     function startRound(first) {
         st.round++;
+        st.moves = 0;
         st.rematchMe = false;
         st.rematchOpp = false;
         resetBoardState();
@@ -332,6 +335,7 @@
         st.phase = "playing";
         st.lastSeen = Date.now();
         st.round = 1;
+        st.moves = 0;
         onlineAlive = true;
 
         gameMode = "online";
@@ -707,7 +711,12 @@
     };
 
     // ---------- توابعی که script.js صدا می‌زنه ----------
-    window.onlineSend = send;
+    window.onlineSend = function (m) {
+        if (m && (m.t === "move" || m.t === "place")) st.moves = (st.moves || 0) + 1;
+        return send(m);
+    };
+    // وسط بازی یعنی دست تموم نشده و حداقل دو حرکت انجام شده
+    function midGame() { return st.phase === "playing" && !gameOver && (st.moves || 0) >= 2; }
     window.onlineRequestRematch = requestRematch;
     window.onlineRefresh = function () {
         renderMsg();
@@ -717,6 +726,7 @@
     // منوی اصلی / خروج: به حریف خبر می‌دیم و همه‌چیز رو می‌بندیم
     window.onlineLeave = function () {
         var playing = st.phase === "playing" || st.phase === "ended";
+        if (midGame() && typeof window.accountForfeit === "function") window.accountForfeit("leave");
         if (st.conn && st.conn.open) send({ t: "bye" });
         cleanup(playing ? 400 : 0);
         hideOnlineMenu();
@@ -732,6 +742,7 @@
     }
 
     window.addEventListener("pagehide", function () {
+        if (midGame() && typeof window.accountForfeit === "function") window.accountForfeit("leave");
         if (st.conn && st.conn.open) { try { st.conn.send({ t: "bye" }); } catch (e) {} }
     });
 

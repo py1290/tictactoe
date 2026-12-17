@@ -225,7 +225,15 @@
             case "invite-declined": toast(tr(m.why === "busy" ? "frInviteBusy" : "frInviteDeclined").replace("{p}", m.from || "")); break;
             case "result-applied": {
                 var d = parseInt(m.d, 10) || 0;
-                toast(tr("ratingDelta").replace("{d}", (d > 0 ? "+" : "") + d));
+                var ds = (d > 0 ? "+" : "") + d;
+                toast(tr(m.f ? (d >= 0 ? "forfeitWin" : "forfeitLoss") : "ratingDelta").replace("{d}", ds));
+                break;
+            }
+            case "announce": if (typeof m.text === "string" && m.text) toast(m.text.slice(0, 200)); break;
+            case "forfeit-check": {
+                // سرور می‌پرسه: هنوز توی همین دست هستی؟ (اگه خودم هم ادعا کردم، بی‌اثر می‌کنیم)
+                var same = typeof onlineAlive !== "undefined" && onlineAlive && typeof window.onlineGameKey === "function" && window.onlineGameKey() === m.g && !gameOver;
+                socialSend({ k: (same || claimed === m.g) ? "still-here" : "left", g: m.g });
                 break;
             }
         }
@@ -233,6 +241,25 @@
 
     // ---------- پروفایل حریف، گزارش و پیام مدیریت ----------
     var announced = "";
+    var claimed = "";
+    // ترک بازی وسط دست: "leave" خودم رفتم (می‌بازم)، "claim" ارتباط قطع شد، "bye" حریف رسماً رفت
+    window.accountForfeit = function (kind) {
+        if (!SERVER || !user || !social.ok) return;
+        var g = typeof window.onlineGameKey === "function" ? window.onlineGameKey() : null, n = oppName();
+        if (!g || !n) return;
+        if (kind === "leave") socialSend({ k: "leave", g: g, opp: n });
+        else { claimed = g; socialSend({ k: "forfeit-claim", g: g, opp: n }); }
+    };
+    // وضعیت چت: فقط وقتی هر دو حساب دارن (در حالت سرور)
+    window.accountChatState = function () {
+        if (!SERVER) return "ok";
+        if (!user) return "guest-me";
+        if (!oppName()) return "guest-opp";
+        return "ok";
+    };
+    window.accountToast = function (m) { toast(m); };
+    window.accountOpenOpp = function () { openOpp(); };
+    window.accountSignup = function () { goSignup(); };
     var oppState = { phase: "idle", tries: 0, p: null, rel: "none", step: "card", doneKey: "repDone" };
     var oppTimer = null;
     function oppName() { return (typeof opponentName === "string" && opponentName) ? opponentName : ""; }
@@ -332,8 +359,7 @@
     }
     function ackNotice() { socialSend({ k: "notice-ok" }); close("notice-overlay"); }
     function oppLoop() {
-        var btn = $("opp-btn"), on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive;
-        if (btn) { btn.classList.toggle("hidden", !on); btn.title = tr("oppBtn"); btn.setAttribute("aria-label", tr("oppBtn")); }
+        var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive;
         if (on) announce();
         else { announced = ""; if (isOpen("opp-overlay")) close("opp-overlay"); }
     }
@@ -619,10 +645,6 @@
             card.parentNode.insertBefore(lb, card.nextSibling);
             lb.addEventListener("click", openLeaderboard);
             fr.addEventListener("click", openFriends);
-            var ob = document.createElement("button");
-            ob.id = "opp-btn"; ob.type = "button"; ob.className = "hidden"; ob.setAttribute("data-icon", "user");
-            document.body.appendChild(ob);
-            ob.addEventListener("click", openOpp);
             setInterval(oppLoop, 400);
         }
         renderCard(); renderBadge();

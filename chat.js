@@ -45,13 +45,16 @@
     window.chatRecent = function () { return recent.slice(); };
     window.chatSetMuted = function (v) { muted = !!v; if (muted) feed.innerHTML = ""; build(); };
 
+    function whoName() { return typeof opponentName !== "undefined" && opponentName ? opponentName : tr("accGuestName"); }
+    function chatState() { return typeof window.accountChatState === "function" ? window.accountChatState() : "ok"; }
+    function openProfile() { if (typeof window.accountOpenOpp === "function") { tray.classList.add("hidden"); window.accountOpenOpp(); } }
     function build() {
         tray.innerHTML = "";
         var top = mk("div", "ct-top");
         var mute = mk("button", "ct-ic"); mute.type = "button"; mute.id = "chat-mute";
         mute.setAttribute("data-icon", muted ? "mute" : "volume");
         mute.title = tr(muted ? "chatUnmute" : "chatMute"); mute.setAttribute("aria-label", mute.title);
-        var title = mk("span", "ct-title"); title.textContent = tr("chatBtn");
+        var title = mk("button", "ct-title ct-who"); title.type = "button"; title.id = "chat-who"; title.textContent = whoName();
         var close = mk("button", "ct-ic"); close.type = "button"; close.id = "chat-close"; close.setAttribute("data-icon", "close"); close.setAttribute("aria-label", "close");
         top.appendChild(mute); top.appendChild(title); top.appendChild(close);
 
@@ -79,6 +82,7 @@
     function bubble(who, content, mine) {
         var b = mk("div", "cb" + (mine ? " mine" : ""));
         var n = mk("span", "cb-who"); n.textContent = who;
+        if (!mine) { n.setAttribute("role", "button"); n.tabIndex = 0; n.addEventListener("click", openProfile); }
         b.appendChild(n); b.appendChild(content);
         feed.appendChild(b);
         while (feed.children.length > 3) feed.removeChild(feed.firstChild);
@@ -102,13 +106,15 @@
         var now = Date.now();
         if (now - lastSend < SEND_GAP) return;
         lastSend = now;
+        if (chatState() !== "ok") return;
         if (typeof onlineSend === "function") onlineSend({ t: "chat", s: m.s, q: m.q, m: m.m });
         var c = contentFor(m);
-        if (c) bubble(tr("youSuffix").replace(/[()\s]/g, "") || "You", c, true);
+        if (c && chatState() === "ok") bubble(tr("youSuffix").replace(/[()\s]/g, "") || "You", c, true);
     }
 
     window.chatReceive = function (d) {
         if (!d || typeof d !== "object") return;
+        if (chatState() !== "ok") return;      // مهمان نه می‌فرسته نه می‌گیره
         logRecent(d);
         if (muted) return;
         var now = Date.now();
@@ -116,14 +122,21 @@
         lastRecv = now;
         var c = contentFor(d);
         if (c && typeof d.m === "string" && isBad(d.m)) c.textContent = "***";
-        if (c) bubble(typeof opponentName !== "undefined" && opponentName ? opponentName : tr("opponent"), c, false);
+        if (c) bubble(whoName(), c, false);
     };
 
-    btn.addEventListener("click", function () { tray.classList.toggle("hidden"); });
+    btn.addEventListener("click", function () {
+        var s = chatState();
+        if (s === "guest-me") { if (window.accountToast) window.accountToast(tr("chatNeedAccount")); if (typeof window.accountSignup === "function") window.accountSignup(); return; }
+        if (s === "guest-opp") { if (window.accountToast) window.accountToast(tr("chatOppGuest")); return; }
+        var w = document.getElementById("chat-who"); if (w) w.textContent = whoName();
+        tray.classList.toggle("hidden");
+    });
     tray.addEventListener("click", function (e) {
         var b = e.target.closest("button");
         if (!b) return;
-        if (b.id === "chat-close") tray.classList.add("hidden");
+        if (b.id === "chat-who") openProfile();
+        else if (b.id === "chat-close") tray.classList.add("hidden");
         else if (b.id === "chat-mute") { muted = !muted; if (muted) feed.innerHTML = ""; build(); }
         else if (b.dataset.s !== undefined) { doSend({ s: parseInt(b.dataset.s, 10) }); tray.classList.add("hidden"); }
         else if (b.dataset.q !== undefined) { doSend({ q: parseInt(b.dataset.q, 10) }); tray.classList.add("hidden"); }
