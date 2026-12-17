@@ -137,3 +137,97 @@ body.light #nudge-sheet { background: rgba(255,255,255,.98); }
 .opp-why { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
 .opp-why button { margin: 0 !important; padding: 11px 12px !important; font-size: 15px !important; }
 .notice-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px !important; }
+
+/* عکس پروفایل */
+.av.ph { overflow: hidden; background: #111; }
+.av.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acc-photo { margin-top: 8px; gap: 8px; }
+
+/* صفحه‌ی رتبه‌بندی (نئونی) */
+#lb-overlay .overlay-card { background: radial-gradient(120% 60% at 50% 0%, rgba(99,102,241,.28), transparent 60%), #0b1026; border: 1px solid rgba(124,58,237,.45); box-shadow: 0 0 28px rgba(99,102,241,.25); padding: 12px 10px 14px; width: min(96vw, 430px); }
+.lbx-head { text-align: center; margin-bottom: 10px; }
+#lb-overlay .lbx-head .lbx-cup { width: 46px; height: 46px; margin: 0 auto 4px; background: linear-gradient(180deg, #fde68a, #f59e0b); filter: drop-shadow(0 0 10px rgba(250,204,21,.7)); }
+.lbx-title { margin: 0 !important; font-size: 30px; background: linear-gradient(90deg, #22d3ee, #60a5fa); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 8px rgba(34,211,238,.55)); }
+.lbx-sub { opacity: .8; font-size: 14px; letter-spacing: 1px; margin-top: 2px; }
+#lb-list .lb-list, .lb-list { max-height: 58vh; }
+.lbx-top { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 16px; margin-bottom: 8px; border: 2px solid; position: relative; text-align: start; }
+.lbx-top.t1 { border-color: #f5b301; background: linear-gradient(135deg, rgba(245,179,1,.22), rgba(120,53,15,.25)); box-shadow: 0 0 16px rgba(245,179,1,.4); }
+.lbx-top.t2 { border-color: #94a3b8; background: linear-gradient(135deg, rgba(148,163,184,.2), rgba(30,41,59,.4)); }
+.lbx-top.t3 { border-color: #c2763a; background: linear-gradient(135deg, rgba(194,118,58,.22), rgba(67,20,7,.35)); }
+.lbx-top.me, .lbx-row.me { outline: 2px solid #60a5fa; }
+.lbx-top .av.big { width: 58px; height: 58px; font-size: 28px; }
+.lbx-top.t1 .av { box-shadow: 0 0 0 3px #f5b301, 0 0 14px rgba(245,179,1,.6); }
+.lbx-medal { position: relative; width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; }
+#lb-overlay .lbx-medal .gl { position: absolute; inset: 0; width: 34px; height: 34px; }
+.lbx-medal b { position: relative; font-size: 14px; margin-top: 3px; text-shadow: 0 1px 2px #000; }
+.t1 .lbx-medal .gl { background: #facc15; } .t2 .lbx-medal .gl { background: #cbd5e1; } .t3 .lbx-medal .gl { background: #e08a45; }
+.lbx-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+.lbx-info .nm { font-weight: 800; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lbx-tag { align-self: flex-start; font-size: 11px; padding: 2px 9px; border-radius: 99px; background: rgba(124,58,237,.35); border: 1px solid rgba(167,139,250,.6); }
+.lbx-sc { text-align: center; padding-inline-start: 10px; border-inline-start: 1px solid rgba(255,255,255,.18); display: flex; flex-direction: column; flex: 0 0 auto; }
+.lbx-sc b { font-size: 26px; line-height: 1.1; }
+.lbx-sc small, .lbx-sc2 small { font-size: 11px; opacity: .75; }
+.lbx-row { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 12px; margin-bottom: 5px; background: rgba(30,41,90,.55); border: 1px solid rgba(99,102,241,.3); text-align: start; }
+.lbx-row .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.lbx-rk { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background: rgba(99,102,241,.35); }
+.lbx-rk.big { width: 44px; height: 44px; background: rgba(34,211,238,.35); font-size: 18px; }
+.lbx-sc2 { text-align: center; display: flex; flex-direction: column; line-height: 1.15; }
+.lbx-sc2 b { font-size: 17px; }
+.lbx-w { min-width: 38px; text-align: center; font-weight: 800; font-size: 13px; padding: 7px 4px; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background: rgba(124,58,237,.45); }
+.lbx-you { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px; border-radius: 16px; border: 2px solid #22d3ee; background: rgba(34,211,238,.1); box-shadow: 0 0 14px rgba(34,211,238,.3); text-align: start; }
+.lbx-you .av.big { width: 52px; height: 52px; font-size: 26px; }
+.lbx-yr { font-weight: 800; font-size: 17px; color: #67e8f9; }
+.lbx-note { margin: 10px 0 0; font-size: 11px; opacity: .6; text-align: center; }
+
+/* بازنویسی برای نزدیک شدن به طرح: ردیف‌ها چپ‌به‌راست، عنوان بزرگ، فلش برگشت */
+.lbx { position: relative; }
+#lb-overlay .lbx-back { position: absolute; top: 0; left: 0; width: 42px; height: 42px; padding: 0; margin: 0; display: grid; place-items: center; border-radius: 12px; border: 1px solid #7c3aed; background: rgba(76,29,149,.35); box-shadow: none; }
+#lb-overlay .lbx-back .gl { width: 22px; height: 22px; transform: rotate(180deg); }
+#lb-overlay .lbx-head .lbx-cup { width: 70px; height: 70px; margin-bottom: 0; }
+.lbx-title { font-size: 46px !important; line-height: 1.15; margin-top: -6px !important; letter-spacing: 0; }
+.lbx-sub { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.lbx-top, .lbx-row, .lbx-you { direction: ltr; }
+.lbx-top .lbx-info, .lbx-row .nm, .lbx-you .lbx-info { text-align: left; align-items: flex-start; }
+.lbx-top .lbx-tag { direction: rtl; }
+.lbx-sc { align-items: center; padding-inline-start: 0; border-inline-start: 0; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.2); }
+.lbx-top { padding: 12px 10px; }
+.lbx-top .av.big { width: 64px; height: 64px; }
+.lbx-gap { margin-left: auto; text-align: center; display: flex; flex-direction: column; padding: 6px 10px; border-radius: 12px; border: 1px solid rgba(34,211,238,.5); font-size: 13px; line-height: 1.2; direction: rtl; }
+.lbx-gap b { color: #67e8f9; font-size: 18px; direction: ltr; }
+.lbx-gap small { font-size: 11px; opacity: .8; }
+
+.lbx-top .lbx-rk.big { width: 42px; height: 42px; font-size: 19px; }
+.lbx-rk.hx2 { background: linear-gradient(135deg, #94a3b8, #475569); }
+.lbx-rk.hx3 { background: linear-gradient(135deg, #e08a45, #7c3f12); }
+#lb-overlay .lbx-medal, #lb-overlay .lbx-medal .gl { width: 44px; height: 44px; }
+
+/* --- نسخه‌ی نهایی طبق طرح --- */
+#lb-overlay .overlay-card {
+    background:
+        radial-gradient(90% 40% at 50% 0%, rgba(124,58,237,.35), transparent 70%),
+        linear-gradient(rgba(99,102,241,.06) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(90deg, rgba(99,102,241,.06) 1px, transparent 1px) 0 0 / 28px 28px,
+        #070a1c;
+    border-radius: 22px;
+}
+.lbx-hero { display: block; width: 78%; max-width: 330px; margin: 0 auto; }
+.lbx-head { margin: 0 0 6px; }
+#lb-overlay .lbx-back { border-radius: 14px; background: rgba(46,16,101,.7); border-color: #8b5cf6; z-index: 2; }
+.lbx-chip { display: none; position: absolute; top: 0; right: 0; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 14px; border: 1px solid #8b5cf6; background: rgba(46,16,101,.7); font-size: 12px; z-index: 2; }
+.lbx-chip.on { display: inline-flex; }
+.lbx-chip .gl { width: 16px; height: 16px; color: #fb923c; }
+.lbx-chip b { font-size: 14px; }
+#lb-overlay .lbx-medal, #lb-overlay .lbx-medal .gl { width: 52px; height: 52px; }
+.lbx-medal img { width: 100%; height: 100%; object-fit: contain; }
+.lbx-top .av.big { width: 72px; height: 72px; }
+.lbx-top.t2 .av { box-shadow: 0 0 0 3px #94a3b8; } .lbx-top.t3 .av { box-shadow: 0 0 0 3px #c2763a; }
+.av.ph img { width: 100%; height: 100%; object-fit: cover; }
+.lbx-top { border-radius: 18px; }
+.lbx-tag { background: rgba(76,29,149,.55); }
+.lbx-rk { background: transparent; box-shadow: none; position: relative; }
+.lbx-rk::before { content: ""; position: absolute; inset: 0; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background: rgba(148,163,184,.55); }
+.lbx-rk::after { content: ""; position: absolute; inset: 2px; clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); background: #0e1535; }
+.lbx-rk b { position: relative; z-index: 1; font-size: 14px; }
+.lbx-rk.big { background: transparent; }
+.lbx-rk.big::before { background: #22d3ee; }
+.lbx-rk.big::after { background: #08263a; }

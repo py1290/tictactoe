@@ -20,7 +20,16 @@
         { i: "ghost",  c: ["#a78bfa", "#6d28d9"] },
         { i: "rocket", c: ["#34d399", "#0891b2"] },
         { i: "gem",    c: ["#22d3ee", "#2563eb"] },
-        { i: "heart",  c: ["#f472b6", "#be123c"] }
+        { i: "heart",  c: ["#f472b6", "#be123c"] },
+        { img: "img/av8.png" },
+        { img: "img/av9.png" },
+        { img: "img/av10.png" },
+        { img: "img/av11.png" },
+        { img: "img/av12.png" },
+        { img: "img/av13.png" },
+        { img: "img/av14.png" },
+        { img: "img/av15.png" },
+        { img: "img/av16.png" }
     ];
 
     var user = null;                  // { name, avatar, stats:{w,l,d}, rating }
@@ -48,12 +57,15 @@
     }
     function avatarIndex(a) { a = parseInt(a, 10); return a >= 0 && a < AVATARS.length ? a : 0; }
     function fromMe(me) {
-        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000 };
+        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0 };
     }
-    function avatarHTML(idx, big, small) {
+    function avatarHTML(idx, big, small, nm, ph) {
         var cls = "av" + (big ? " big" : "") + (small ? " sm" : "");
+        ph = parseInt(ph, 10) || 0;
+        if (SERVER && ph > 0 && nm && idx !== null) return '<span class="' + cls + ' ph"><img alt="" loading="lazy" decoding="async" src="' + esc(API + "/api/photo/" + encodeURIComponent(nm) + "?v=" + ph) + '"></span>';
         if (idx === null) return '<span class="' + cls + ' guest"><i class="gl" style="--ic:var(--i-user)"></i></span>';
         var a = AVATARS[avatarIndex(idx)];
+        if (a.img) return '<span class="' + cls + ' ph"><img alt="" src="' + a.img + '"></span>';
         return '<span class="' + cls + '" style="background:linear-gradient(135deg,' + a.c[0] + "," + a.c[1] + ')"><i class="gl" style="--ic:var(--i-' + a.i + ')"></i></span>';
     }
     function ico(name) { return '<i class="gl" style="--ic:var(--i-' + name + ')"></i>'; }
@@ -208,7 +220,7 @@
                 clearInterval(social.ping);
                 social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
                 social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
-                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; }
+                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; }
                 renderCard(); renderBadge(); renderFriends();
                 if (!$("account-overlay").classList.contains("hidden")) renderOverlay();
                 break;
@@ -308,7 +320,7 @@
             h += '<p class="acc-hint">' + tr("oppGuest") + '</p><div class="acc-actions"><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
         } else if (oppState.step === "report") {
             h = '<h2 data-icon="flag">' + tr("repTitle") + "</h2><p class=\"acc-hint\">" + esc(name) + " — " + tr("repWhy") + '</p><div class="opp-why">' +
-                ["chat", "name", "cheat", "other"].map(function (w) { return '<button type="button" data-opp="why" data-why="' + w + '">' + tr("rep" + w.charAt(0).toUpperCase() + w.slice(1)) + "</button>"; }).join("") +
+                ["chat", "name", "photo", "cheat", "other"].map(function (w) { return '<button type="button" data-opp="why" data-why="' + w + '">' + tr("rep" + w.charAt(0).toUpperCase() + w.slice(1)) + "</button>"; }).join("") +
                 '</div><div class="acc-actions"><button type="button" data-opp="back">' + tr("repBack") + "</button></div>";
         } else if (oppState.step === "done") {
             h = '<h2 data-icon="check">' + tr("repTitle") + '</h2><p class="acc-hint">' + tr(oppState.doneKey) + '</p><div class="acc-actions"><button type="button" data-opp="mute" data-icon="mute">' + tr("oppMute") + "</button>" + closeBtn + "</div>";
@@ -319,7 +331,7 @@
         } else {
             var p = oppState.p, rel = oppState.rel;
             var sub = tr("accRating") + " " + (parseInt(p.r, 10) || 0) + " · " + tr("accStatsSub").replace("{w}", parseInt(p.w, 10) || 0).replace("{l}", parseInt(p.l, 10) || 0);
-            h += '<div class="opp-head">' + avatarHTML(avatarIndex(p.a), true) + '<div class="opp-info"><div class="opp-name">' + esc(p.n) +
+            h += '<div class="opp-head">' + avatarHTML(avatarIndex(p.a), true, false, p.n, p.ph) + '<div class="opp-info"><div class="opp-name">' + esc(p.n) +
                 ' <span class="opp-ok">' + ico("check") + tr("oppVerified") + '</span></div><div class="opp-sub">' + esc(sub) + "</div></div></div>";
             var fb = rel === "friend" ? '<p class="acc-hint opp-rel">' + tr("oppFriend") + "</p>"
                 : rel === "sent" ? '<p class="acc-hint opp-rel">' + tr("oppSent") + "</p>"
@@ -386,7 +398,7 @@
         var card = $("account-card");
         if (!card) return;
         var sub = user ? (SERVER ? tr("accRating") + " " + user.rating + " · " : "") + tr("accStatsSub").replace("{w}", user.stats.w).replace("{l}", user.stats.l) : tr("accGuestSub");
-        card.innerHTML = avatarHTML(user ? user.avatar : null) +
+        card.innerHTML = avatarHTML(user ? user.avatar : null, false, false, user && user.name, user && user.ph) +
             '<span class="ac-text"><span class="ac-name">' + esc(user ? user.name : tr("accGuestName")) + '</span><span class="ac-sub">' + esc(sub) + "</span></span>" +
             '<i class="gl ac-go" style="--ic:var(--i-chevron)"></i>';
         var lb = $("lb-row"), fr = $("friends-row");
@@ -400,6 +412,36 @@
         b.textContent = n; b.classList.toggle("hidden", !n);
     }
 
+    // عکس پروفایل: برش مربعی ۹۶ پیکسل، JPEG کوچک؛ سرور فقط JPEG کوچک می‌پذیره
+    function sendPhoto(d) {
+        return api("/api/photo", "POST", { d: d }).then(function (r) {
+            if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; renderOverlay(); renderCard(); }
+            else if (r.status === 429) toast(tr("accPhotoRate"));
+            else toast(tr("accPhotoErr"));
+        }).catch(function () { toast(tr("accPhotoErr")); });
+    }
+    function pickPhoto(file) {
+        if (!file || !/^image\//.test(file.type)) { toast(tr("accPhotoErr")); return; }
+        var url = URL.createObjectURL(file), img = new Image();
+        img.onload = function () {
+            try {
+                var S = 96, c = document.createElement("canvas"); c.width = c.height = S;
+                var m = Math.min(img.width, img.height), cx = c.getContext("2d");
+                cx.fillStyle = "#111"; cx.fillRect(0, 0, S, S);
+                cx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+                var q = 0.8, d = "";
+                for (; q > 0.3; q -= 0.1) { d = c.toDataURL("image/jpeg", q).split(",")[1] || ""; if (d.length <= 11000) break; }
+                if (!d || d.length > 11000) toast(tr("accPhotoErr")); else sendPhoto(d);
+            } catch (e) { toast(tr("accPhotoErr")); }
+            URL.revokeObjectURL(url);
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); toast(tr("accPhotoErr")); };
+        img.src = url;
+    }
+    document.addEventListener("change", function (e) {
+        if (e.target && e.target.id === "acc-photo-file") { pickPhoto(e.target.files && e.target.files[0]); e.target.value = ""; }
+    });
+
     function renderOverlay() {
         var box = $("account-overlay-box") || (overlay("account-overlay"), $("account-overlay-box"));
         var h;
@@ -407,12 +449,13 @@
             var avs = AVATARS.map(function (a, i) {
                 return '<button type="button" data-av="' + i + '" class="' + (i === user.avatar ? "on" : "") + '" aria-label="' + tr("accAvatar") + " " + (i + 1) + '">' + avatarHTML(i) + "</button>";
             }).join("");
-            h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" + avatarHTML(user.avatar, true) +
+            h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" + avatarHTML(user.avatar, true, false, user.name, user.ph) +
                 '<h3 style="margin:10px 0 2px">' + esc(user.name) + "</h3>" +
                 '<span class="acc-badge">' + tr(SERVER ? "accOnServer" : "accOnDevice") + "</span>" +
                 (SERVER ? '<div class="acc-rating">' + tr("accRating") + ": <b>" + user.rating + "</b></div>" : "") +
                 '<div class="acc-stats"><div><b>' + user.stats.w + "</b><small>" + tr("accWins") + "</small></div><div><b>" + user.stats.l + "</b><small>" + tr("accLosses") + "</small></div><div><b>" + user.stats.d + "</b><small>" + tr("accDraws") + "</small></div></div>" +
                 '<div class="acc-label">' + tr("accAvatar") + '</div><div class="acc-avs">' + avs + "</div>" +
+                (SERVER ? '<div class="acc-actions acc-photo"><button type="button" id="acc-photo" data-icon="image">' + tr("accPhotoUp") + "</button>" + (user.ph ? '<button type="button" id="acc-photo-del" data-icon="trash">' + tr("accPhotoDel") + "</button>" : "") + '</div><input type="file" id="acc-photo-file" accept="image/*" class="hidden"><p class="acc-hint" id="acc-photo-msg" style="margin:4px 0 0"></p>' : "") +
                 '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + '</button><button type="button" id="acc-close">' + tr("accClose") + "</button></div>" +
                 (SERVER ? '<button type="button" class="acc-link danger" id="acc-delete" data-icon="trash">' + tr("accDelete") + "</button>" : "");
         } else {
@@ -430,23 +473,34 @@
     }
 
     // --- رتبه‌بندی ---
+    function isFa() { return (document.documentElement.lang || "fa").indexOf("fa") === 0; }
+    function fnum(n) { return isFa() ? Number(n).toLocaleString("fa-IR", { useGrouping: false }) : String(n); }
     function openLeaderboard() {
         open("lb-overlay", function () {
-            $("lb-overlay-box").innerHTML = '<h2 data-icon="trophy">' + tr("lbTitle") + '</h2><p class="acc-hint" style="margin:0 0 10px">' + tr("lbSub") + '</p><div id="lb-list" class="lb-list"><p class="acc-hint">' + tr("lbLoading") + '</p></div><div class="acc-actions"><button type="button" data-close="lb-overlay">' + tr("accClose") + "</button></div>";
+            $("lb-overlay-box").innerHTML = '<div class="lbx"><button type="button" class="lbx-back" data-close="lb-overlay" aria-label="' + tr("accClose") + '"><i class="gl" style="--ic:var(--i-chevron)"></i></button><div class="lbx-head">' + (isFa() ? '<img class="lbx-hero" alt="' + esc(tr("lbHead")) + '" src="img/lb-head.png">' : '<i class="gl lbx-cup" style="--ic:var(--i-trophy)"></i><h2 class="lbx-title">' + tr("lbHead") + '</h2><div class="lbx-sub">' + tr("lbGame") + "</div>") + '</div><div class="lbx-chip" id="lbx-chip"></div><div id="lb-list" class="lb-list"><p class="acc-hint">' + tr("lbLoading") + '</p></div></div>';
         });
         api("/api/leaderboard").then(function (r) {
             var el = $("lb-list");
             if (!el) return;
             if (!r.ok) { el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; return; }
-            var rows = (r.j.top || []).map(function (x, i) {
+            var top = r.j.top || [];
+            var chip = $("lbx-chip");
+            if (chip && user && r.j.me) { chip.innerHTML = ico("flame") + "<span>" + tr("lbYourPts") + ": <b>" + fnum(r.j.me.r) + "</b></span>"; chip.classList.add("on"); }
+            var titles = ["lbT1", "lbT2", "lbT3"], ics = ["crown", "medal", "medal"];
+            var rows = top.map(function (x, i) {
                 var mine = user && x.n.toLowerCase() === user.name.toLowerCase();
-                var rk = i < 3 ? '<span class="rk r' + (i + 1) + '" data-icon="medal"></span>' : '<span class="rk">' + (i + 1) + "</span>";
-                return '<div class="lb-row' + (mine ? " me" : "") + '">' + rk + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.n) + '</span><span class="sc"><b>' + x.r + "</b><small>" + x.w + "-" + x.l + "-" + x.d + "</small></span></div>";
+                var g = x.w + x.l + x.d, wr = g ? Math.round(100 * x.w / g) : 0;
+                if (i < 3) {
+                    return '<div class="lbx-top t' + (i + 1) + (mine ? " me" : "") + '">' + (i === 0 ? '<span class="lbx-medal"><img alt="1" src="img/crown.png"></span>' : '<span class="lbx-medal"><img alt="' + (i + 1) + '" src="img/m' + (i + 1) + '.png"></span>') + avatarHTML(x.a, true, false, x.n, x.ph) +
+                        '<span class="lbx-info"><span class="nm">' + esc(x.n) + '</span><span class="lbx-tag">' + tr(titles[i]) + '</span></span><span class="lbx-sc"><small>' + tr("lbPts") + "</small><b>" + x.r + "</b><small>" + tr("lbWinRate") + " <bdi dir=\"ltr\">" + wr + "%</bdi></small></span></div>";
+                }
+                return '<div class="lbx-row' + (mine ? " me" : "") + '"><span class="lbx-rk"><b>' + (i + 1) + "</b></span>" + avatarHTML(x.a, false, true, x.n, x.ph) + '<span class="nm">' + esc(x.n) + '</span><span class="lbx-sc2"><small>' + tr("lbPts") + "</small><b>" + x.r + '</b></span><span class="lbx-w">' + x.w + "W</span></div>";
             }).join("");
             var foot = "";
-            if (user) foot = '<p class="lb-me">' + (r.j.me ? tr("lbYou").replace("{r}", r.j.me.rank) : tr("lbNoGames")) + "</p>";
+            if (user && r.j.me) foot = '<div class="lbx-you"><span class="lbx-rk big"><b>' + r.j.me.rank + "</b></span>" + avatarHTML(user.avatar, true, false, user.name, user.ph) + '<span class="lbx-info"><span class="lbx-yr">' + tr("lbYou").replace("{r}", fnum(r.j.me.rank)) + "</span><span>" + tr("lbPts") + " <b>" + r.j.me.r + "</b></span></span>" + (r.j.me.gap > 0 ? '<span class="lbx-gap"><small>' + tr("lbNext") + "</small><b>+" + fnum(r.j.me.gap) + "</b><small>" + tr("lbPts") + "</small></span>" : "") + "</div>";
+            else if (user) foot = '<p class="lb-me">' + tr("lbNoGames") + "</p>";
             else foot = '<p class="lb-me">' + tr("lbGuestHint") + '</p><div class="acc-actions"><button type="button" class="ok" data-signup="1">' + tr("nudgeCta") + "</button></div>";
-            el.innerHTML = (rows || '<p class="acc-hint">' + tr("lbEmpty") + "</p>") + foot;
+            el.innerHTML = (rows || '<p class="acc-hint">' + tr("lbEmpty") + "</p>") + foot + '<p class="lbx-note">' + tr("lbNote") + "</p>";
         }).catch(function () { var el = $("lb-list"); if (el) el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; });
     }
 
@@ -465,12 +519,12 @@
         h += '<form id="fr-form" class="fr-add"><input id="fr-input" type="text" maxlength="16" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="' + esc(tr("frAddPh")) + '"><button type="submit" data-icon="userplus" aria-label="' + esc(tr("frAddBtn")) + '"></button></form>';
         if (S.incoming.length) {
             h += '<div class="acc-label">' + tr("frIncoming") + "</div>" + S.incoming.map(function (x) {
-                return '<div class="fr-row">' + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.u) + '</span><button type="button" class="ok" data-fa="friend-accept" data-u="' + esc(x.u) + '">' + tr("frAccept") + '</button><button type="button" data-fa="friend-decline" data-u="' + esc(x.u) + '">' + tr("frDecline") + "</button></div>";
+                return '<div class="fr-row">' + avatarHTML(x.a, false, true, x.u, x.ph) + '<span class="nm">' + esc(x.u) + '</span><button type="button" class="ok" data-fa="friend-accept" data-u="' + esc(x.u) + '">' + tr("frAccept") + '</button><button type="button" data-fa="friend-decline" data-u="' + esc(x.u) + '">' + tr("frDecline") + "</button></div>";
             }).join("");
         }
         h += '<div class="acc-label">' + tr("frList") + "</div>";
         h += S.friends.length ? S.friends.map(function (x) {
-            return '<div class="fr-row">' + avatarHTML(x.a, false, true) + '<span class="nm">' + esc(x.u) + '<small class="' + (x.on ? "on" : "") + '"><i class="dot"></i>' + tr(x.on ? "frOnline" : "frOffline") + " · " + x.r + "</small></span>" +
+            return '<div class="fr-row">' + avatarHTML(x.a, false, true, x.u, x.ph) + '<span class="nm">' + esc(x.u) + '<small class="' + (x.on ? "on" : "") + '"><i class="dot"></i>' + tr(x.on ? "frOnline" : "frOffline") + " · " + x.r + "</small></span>" +
                 (x.on ? '<button type="button" class="ok" data-invite="' + esc(x.u) + '" data-icon="swords">' + tr("frInvite") + "</button>" : "") +
                 '<button type="button" class="ic-btn" data-fa="friend-remove" data-u="' + esc(x.u) + '" aria-label="' + esc(tr("frRemove")) + '" data-icon="close"></button></div>';
         }).join("") : '<p class="acc-hint">' + tr("frEmpty") + "</p>";
@@ -494,7 +548,7 @@
             return;
         }
         var box = (overlay("invite-overlay"), $("invite-overlay-box"));
-        box.innerHTML = avatarHTML(m.a, true) + '<h3 style="margin:12px 0 4px">' + esc(tr("frInviteTitle").replace("{p}", m.from)) + '</h3><div class="acc-actions" style="margin-top:14px"><button type="button" class="ok" id="inv-accept" data-icon="swords">' + tr("frJoin") + '</button><button type="button" id="inv-decline">' + tr("frDecline") + "</button></div>";
+        box.innerHTML = avatarHTML(m.a, true, false, m.from, m.ph) + '<h3 style="margin:12px 0 4px">' + esc(tr("frInviteTitle").replace("{p}", m.from)) + '</h3><div class="acc-actions" style="margin-top:14px"><button type="button" class="ok" id="inv-accept" data-icon="swords">' + tr("frJoin") + '</button><button type="button" id="inv-decline">' + tr("frDecline") + "</button></div>";
         box.dataset.from = m.from; box.dataset.room = m.room;
         $("invite-overlay").classList.remove("hidden");
         clearTimeout(inviteTimer);
@@ -665,8 +719,10 @@
                 if (b.id === "acc-close") close("account-overlay");
                 else if (b.id === "acc-logout") logout();
                 else if (b.id === "acc-delete") deleteAccount();
+                else if (b.id === "acc-photo") { var fi = $("acc-photo-file"); if (fi) fi.click(); }
+                else if (b.id === "acc-photo-del") sendPhoto("");
                 else if (b.dataset.tab) { tab = b.dataset.tab; errKey = ""; renderOverlay(); }
-                else if (b.dataset.av !== undefined && user) { user.avatar = avatarIndex(b.dataset.av); save(); renderOverlay(); renderCard(); }
+                else if (b.dataset.av !== undefined && user) { user.avatar = avatarIndex(b.dataset.av); if (user.ph) sendPhoto(""); save(); renderOverlay(); renderCard(); }
             } else if (b.closest("#friends-overlay")) {
                 if (b.id === "fr-login") { close("friends-overlay"); open("account-overlay", renderOverlay); }
                 else if (b.dataset.fa) socialSend({ k: b.dataset.fa, u: b.dataset.u });
