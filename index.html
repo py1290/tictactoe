@@ -13,6 +13,8 @@
     <link rel="stylesheet" href="icons.css">
     <link rel="stylesheet" href="account.css">
     <link rel="stylesheet" href="chat.css">
+    <link rel="stylesheet" href="screens.css">
+    <link rel="stylesheet" href="skins.css">
     <meta name="google-site-verification" content="MEw3foJCUkcSiI9vcTKAmfcZq8QbaqkeNRoyNqXAw7o" />
     <meta name="description" content="بازی دوز رایگان با نئون و انیمیشن: دونفره، با بات هوشمند، یا آنلاین با دوستت (کد اتاق) و حریف تصادفی. با ساخت حساب، اسم و آمار بردهات ذخیره میشه.">
     <link rel="manifest" href="manifest.json">
@@ -103,27 +105,59 @@
 
     <!-- منوی بازی آنلاین -->
     <div id="online-menu" class="hidden">
-        <p id="online-title" data-i18n="onlineTitle">بازی آنلاین</p>
+        <div class="olc-top">
+            <button id="onlineBack" class="olc-round" type="button" data-i18n-title="onlineBack" aria-label="Back"><i class="olc-arrow"></i></button>
+            <p id="online-title" data-i18n="onlineTitle">بازی آنلاین</p>
+            <button id="olcCrown" class="olc-round olc-crown" type="button" aria-label="Leaderboard"><img src="img/crown_btn.png" alt=""></button>
+        </div>
+        <img class="olc-xox" src="img/xox.png" alt="">
 
         <div id="online-home">
-            <button id="onlineCreate" class="online-btn" type="button" data-i18n="onlineCreate">ساخت اتاق و دعوت دوست</button>
-            <div class="online-join-row">
+            <div class="olc-cards">
+                <button id="onlineCreate" class="olc olc-green" type="button">
+                    <img class="olc-ic" src="img/ic_create.png" alt="">
+                    <b data-i18n="olcCreateT">ساخت اتاق</b>
+                    <span class="olc-d" data-i18n="olcCreateD">اتاق بسازید و دوستانتان را دعوت کنید</span>
+                    <em class="olc-go"><i></i><span data-i18n="olcContinue">ادامه</span></em>
+                </button>
+                <button id="onlineJoinCard" class="olc olc-blue" type="button">
+                    <img class="olc-ic" src="img/ic_join.png" alt="">
+                    <b data-i18n="olcJoinT">ورود با کد</b>
+                    <span class="olc-d" data-i18n="olcJoinD">با کد اتاق وارد شوید و بازی کنید</span>
+                    <em class="olc-go"><i></i><span data-i18n="olcContinue">ادامه</span></em>
+                </button>
+                <button id="onlineRandom" class="olc olc-purple" type="button">
+                    <img class="olc-ic" src="img/ic_rand.png" alt="">
+                    <b data-i18n="olcRandT">حریف تصادفی</b>
+                    <span class="olc-d" data-i18n="olcRandD">با یک بازیکن تصادفی مسابقه دهید</span>
+                    <em class="olc-go"><i></i><span data-i18n="olcStart">شروع جستجو</span></em>
+                </button>
+            </div>
+            <div class="online-join-row hidden" id="online-join-row">
                 <input id="onlineCode" type="text" maxlength="80" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" data-i18n-placeholder="onlineCodePh" placeholder="کد اتاق">
                 <button id="onlineJoin" class="online-btn" type="button" data-i18n="onlineJoin">ورود</button>
             </div>
-            <button id="onlineRandom" class="online-btn alt" type="button" data-i18n="onlineRandom">پیدا کردن حریف تصادفی</button>
-            <button id="onlineBack" class="online-btn ghost" type="button" data-i18n="onlineBack">بازگشت</button>
         </div>
 
         <div id="online-wait" class="hidden">
             <div id="online-room" class="hidden">
-                <span class="online-room-label" data-i18n="onlineRoomCode">کد اتاق</span>
+                <span class="online-room-label"><img src="img/link.png" alt=""><span data-i18n="olcYourCode">کد اتاق شما</span></span>
                 <strong id="online-code" dir="ltr"></strong>
                 <button id="onlineCopyLink" class="online-btn small" type="button" data-i18n="onlineCopyLink">کپی لینک دعوت</button>
             </div>
-            <div class="online-spinner" id="online-spinner" aria-hidden="true"></div>
-            <p id="online-msg" role="status" aria-live="polite"></p>
+            <p id="online-copied" class="olc-copied"></p>
+            <div class="olc-status">
+                <i class="olc-dot"></i>
+                <p id="online-msg" role="status" aria-live="polite"></p>
+                <div class="online-spinner" id="online-spinner" aria-hidden="true"></div>
+            </div>
             <button id="onlineCancel" class="online-btn ghost" type="button" data-i18n="onlineCancel">انصراف</button>
+        </div>
+
+        <div class="olc-tabs">
+            <button type="button" class="on" id="olcTabOnline"><img src="img/t_game.png" alt=""><span data-i18n="olcTabOnline">آنلاین</span></button>
+            <button type="button" id="olcTabLb"><img src="img/t_cup.png" alt=""><span data-i18n="olcTabLb">رتبه‌بندی</span></button>
+            <button type="button" id="olcTabSet"><img src="img/t_gear.png" alt=""><span data-i18n="olcTabSet">تنظیمات</span></button>
         </div>
     </div>
 
@@ -175,18 +209,33 @@
 
     <!-- پنجره‌ی راهنما -->
     <div id="rules-overlay" class="overlay hidden">
-        <div class="overlay-card">
-            <h2 data-i18n="rulesTitle" data-icon="book">راهنمای بازی</h2>
-            <ol>
-                <li data-i18n="rules1"></li>
-                <li data-i18n="rules2"></li>
-                <li data-i18n="rules3"></li>
-                <li data-i18n="rules4"></li>
-                <li data-i18n="rules5"></li>
-                <li data-i18n="rules6"></li>
-                <li data-i18n="rules7"></li>
-            </ol>
-            <button id="rules-close" data-i18n="gotIt">فهمیدم</button>
+        <div class="tut-card" role="dialog" aria-modal="true">
+            <div class="tut-head"><img class="tut-spark" src="img/t_spark.png" alt=""><img class="tut-title-img" id="tut-title-img" src="img/t_title.png" alt=""><h2 id="tut-title-txt" data-i18n="tutTitle">آموزش سریع</h2><div class="tut-rule"></div><p id="tut-sub"></p></div>
+            <div id="tut-steps"></div>
+            <div class="tut-art"><img src="img/t_board.png" alt=""><div class="tut-count" id="tut-count"></div><div class="tut-dots" id="tut-dots"></div></div>
+            <button id="rules-close" class="tut-next" type="button"></button>
+        </div>
+    </div>
+
+    <!-- صفحه‌ی نتیجه -->
+    <div id="win-ov" class="win-ov hidden" data-kind="win">
+        <div class="win-confetti" id="win-confetti" aria-hidden="true"></div>
+        <div class="win-box">
+            <img class="win-gem" src="img/w_gem.png" alt="">
+            <div class="win-label"><span data-i18n="winOvLabel">بازی tic-tac-toe</span></div>
+            <div class="win-t1" id="win-t1"></div>
+            <div class="win-t2" id="win-t2"></div>
+            <div class="win-score">
+                <span class="side" id="win-side-l"><img src="img/w_bot.png" alt=""><span id="win-name-l"></span></span>
+                <span class="sc" dir="ltr"><b id="win-sc-l">0</b> - <b id="win-sc-r">0</b></span>
+                <span class="side" id="win-side-r"><img src="img/w_user.png" alt=""><span id="win-name-r"></span></span>
+                <div class="win-rated" id="win-rated"></div>
+            </div>
+            <div class="win-gems" id="win-gems"></div>
+            <div class="win-sym" id="win-sym"></div>
+            <button id="win-again" class="win-btn win-main" type="button" data-icon="refresh" data-i18n="winAgain">بازی دوباره</button>
+            <button id="win-menu" class="win-btn win-sec" type="button" data-icon="home" data-i18n="menu">منوی اصلی</button>
+            <div class="win-foot" id="win-foot"></div>
         </div>
     </div>
 
@@ -215,18 +264,10 @@
 <script src="script.js"></script>
 <script src="online.js"></script>
 <script src="chat.js"></script>
+<script src="skins.js"></script>
 <script src="account.js"></script>
 <script src="top-menu.js"></script>
     <script src="Pwa.js"></script>
     <script src="Analytics.js"></script>
-    
-<!-- Cloudflare Web Analytics -->
-<script
-  defer
-  src="https://static.cloudflareinsights.com/beacon.min.js"
-  data-cf-beacon='{"token": "87c1c5f11aca4350a5bef9d62e88d8ad"}'>
-</script>
-<!-- End Cloudflare Web Analytics -->
-
 </body>
 </html>

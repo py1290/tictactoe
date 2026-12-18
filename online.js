@@ -116,7 +116,10 @@
         renderStatus();
     }
     function renderCopy() {
-        el.copy.textContent = Date.now() < copiedUntil ? t("onlineCopied") : t("onlineCopyLink");
+        var done = Date.now() < copiedUntil;
+        el.copy.textContent = t("onlineCopyLink");
+        var note = $("online-copied");
+        if (note) { note.textContent = done ? "✓ " + t("olcCopiedNote") : ""; }
     }
 
     // ---------- نمایش بخش‌ها ----------
@@ -645,6 +648,14 @@
     $("onlineCreate").addEventListener("click", function () { createRoom(0); });
 
     $("onlineRandom").addEventListener("click", findRandom);
+    $("onlineJoinCard").addEventListener("click", function () {
+        var row = $("online-join-row");
+        row.classList.toggle("hidden");
+        if (!row.classList.contains("hidden")) { try { el.input.focus({ preventScroll: false }); } catch (e) {} }
+    });
+    $("olcCrown").addEventListener("click", function () { var b = $("lb-row"); if (b) b.click(); });
+    $("olcTabLb").addEventListener("click", function () { var b = $("lb-row"); if (b) b.click(); });
+    $("olcTabSet").addEventListener("click", function () { var b = $("menu-open"); if (b) b.click(); });
 
     function submitJoin() {
         var code = normalizeCode(el.input.value);

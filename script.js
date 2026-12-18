@@ -88,6 +88,19 @@ const translations = {
         winYou: "تو برنده شدی!",
         winBot: "بات برنده شد!",
         winDraw: "مساوی شد!",
+        gemsWord: "الماس", skinsTitle: "اسکین‌ها", skinsBalance: "الماس تو", skinOwned: "باز شده", skinEquipped: "مجهز شده", skinEquip: "تجهیز", skinBuy: "خرید",
+        skinNeed: "الماس کافی نداری؛ با بردن بازی الماس بگیر", skinHint: "با هر برد الماس می‌گیری (بات آسون ۱، متوسط ۲، سخت ۳، آنلاین ۳) و با الماس اسکین می‌خری.",
+        skinN_neon: "نئونی", skinN_ice: "یخی", skinN_fire: "آتشین", skinN_violet: "بنفش", skinN_jade: "زمردی", skinN_rose: "صورتی",
+        tutTitle: "آموزش سریع",
+        tutSub1: "با سه مرحله ساده بازی را یاد بگیرید", tutSub2: "نکته‌های تکمیلی بازی", tutSub3: "بازی آنلاین و حساب کاربری",
+        tutS1T: "سه مهره خود را قرار دهید", tutS1D: "سه مهره‌تان را روی خانه‌های دلخواه صفحه قرار دهید.",
+        tutS2T: "سپس آن‌ها را جابه‌جا کنید", tutS2D: "در نوبت‌های بعدی، مهره‌های خود را به خانه‌های خالی حرکت دهید.",
+        tutS3T: "سه در یک خط بسازید و برنده شوید", tutS3D: "سه مهره خود را در یک سطر، ستون یا قطر قرار دهید تا برنده بازی شوید.",
+        tutS4T: "مساوی", tutS5T: "چه کسی شروع می‌کند؟", tutS6T: "بازی آنلاین", tutS7T: "حساب کاربری",
+        tutNext: "بعدی", tutPageOf: "{n} از {m}",
+        winOvLabel: "بازی tic-tac-toe", winCong: "تبریک!", winWon: "بردی", winOops: "افسوس!", winLost: "باختی", winDrawT: "مساوی!", winDrawS: "تساوی",
+        winAgain: "بازی دوباره", winRated: "امتیاز بروزرسانی شد", winYouSide: "شما",
+        winFootWin: "عالی بازی کردی!", winFootLose: "دفعه‌ی بعد می‌بری!", winFootDraw: "بازی خوبی بود!", winTwoSub: "{p} برد",
         rulesTitle: "راهنمای بازی",
         rules1: "هر بازیکن ۳ مهره داره. اول به نوبت مهره‌هاتون رو روی خونه‌های خالی بذارید.",
         rules2: "بعد از اینکه هر دو نفر ۳ مهره گذاشتید، جابجایی شروع می‌شه: روی یکی از مهره‌های خودت کلیک کن، بعد روی هر خونه‌ی خالی.",
@@ -267,6 +280,11 @@ const translations = {
         oppSuffix: " (حریف)",
         winOpp: "{p} برنده شد!",
         onlineTitle: "بازی آنلاین",
+        olcCreateT: "ساخت اتاق", olcCreateD: "اتاق بسازید و دوستانتان را دعوت کنید",
+        olcJoinT: "ورود با کد", olcJoinD: "با کد اتاق وارد شوید و بازی کنید",
+        olcRandT: "حریف تصادفی", olcRandD: "با یک بازیکن تصادفی مسابقه دهید",
+        olcContinue: "ادامه", olcStart: "شروع جستجو", olcYourCode: "کد اتاق شما", olcCopiedNote: "لینک کپی شد!",
+        olcTabOnline: "آنلاین", olcTabLb: "رتبه‌بندی", olcTabSet: "تنظیمات",
         onlineCreate: "ساخت اتاق و دعوت دوست",
         onlineJoin: "ورود",
         onlineCodePh: "کد اتاق",
@@ -323,6 +341,19 @@ const translations = {
         winYou: "You win!",
         winBot: "Bot wins!",
         winDraw: "It's a draw!",
+        gemsWord: "gems", skinsTitle: "Skins", skinsBalance: "Your gems", skinOwned: "Owned", skinEquipped: "Equipped", skinEquip: "Equip", skinBuy: "Buy",
+        skinNeed: "Not enough gems; win games to earn more", skinHint: "Earn gems with every win (Bot easy 1, medium 2, hard 3, online 3) and spend them on skins.",
+        skinN_neon: "Neon", skinN_ice: "Ice", skinN_fire: "Fire", skinN_violet: "Violet", skinN_jade: "Jade", skinN_rose: "Rose",
+        tutTitle: "Quick tutorial",
+        tutSub1: "Learn the game in three simple steps", tutSub2: "A few more tips", tutSub3: "Online play and accounts",
+        tutS1T: "Place your three pieces", tutS1D: "Put your three pieces on any cells of the board.",
+        tutS2T: "Then move them", tutS2D: "On later turns, move your pieces to empty cells.",
+        tutS3T: "Make three in a row and win", tutS3D: "Line up your three pieces in a row, column or diagonal to win.",
+        tutS4T: "Draw", tutS5T: "Who starts?", tutS6T: "Online play", tutS7T: "Account",
+        tutNext: "Next", tutPageOf: "{n} of {m}",
+        winOvLabel: "tic-tac-toe", winCong: "Congrats!", winWon: "You won", winOops: "Oh no!", winLost: "You lost", winDrawT: "Draw!", winDrawS: "It's a tie",
+        winAgain: "Play again", winRated: "Rating updated", winYouSide: "You",
+        winFootWin: "Great game!", winFootLose: "Next time!", winFootDraw: "Good game!", winTwoSub: "{p} wins",
         rulesTitle: "How to play",
         rules1: "Each player has 3 pieces. Take turns placing them on empty cells.",
         rules2: "Once both players have placed 3 pieces, the move phase begins: click one of your pieces, then click any empty cell.",
@@ -502,6 +533,11 @@ const translations = {
         oppSuffix: " (Opponent)",
         winOpp: "{p} wins!",
         onlineTitle: "Play online",
+        olcCreateT: "Create room", olcCreateD: "Create a room and invite your friends",
+        olcJoinT: "Join with code", olcJoinD: "Enter a room code and play",
+        olcRandT: "Random opponent", olcRandD: "Play against a random player",
+        olcContinue: "Continue", olcStart: "Start search", olcYourCode: "Your room code", olcCopiedNote: "Link copied!",
+        olcTabOnline: "Online", olcTabLb: "Leaderboard", olcTabSet: "Settings",
         onlineCreate: "Create a room & invite a friend",
         onlineJoin: "Join",
         onlineCodePh: "Room code",
@@ -556,6 +592,7 @@ let winnerInfo = null;                // نتیجه‌ی بازی، برای ت�
 // تنظیمات بازی
 let gameMode = null;                  // "two" یا "bot"
 let setupDone = false;                // یعنی منوها تموم شدن
+let lastGems = 0;                     // الماسی که از این دست گرفتی
 let difficulty = "hard";              // "easy" | "medium" | "hard"
 let humanPlayer = "X";                // مهره‌ی انسان در حالت تک نفره
 let botPlayer = "O";                  // مهره‌ی بات
@@ -763,6 +800,11 @@ function render(winLine) {
 
         button.disabled = gameOver;
     });
+    if (!gameOver) {
+        clearTimeout(window.__winT);
+        const wo = document.getElementById("win-ov");
+        if (wo && !wo.classList.contains("hidden")) wo.classList.add("hidden");
+    }
 
     // آنلاین: «بازی جدید» فقط وقتی دست تموم شده و حریف هنوز وصله فعاله
     restartButton.disabled = gameMode === "online" && (!gameOver || !onlineAlive);
@@ -790,11 +832,17 @@ function endGame(winLine) {
     scores[winner]++;
     winnerInfo = { type: "win", winner: winner };
     reportResult(winner === humanPlayer ? "win" : "loss");
+    lastGems = 0;
+    if (winner === humanPlayer && (gameMode === "bot" || gameMode === "online")) {
+        lastGems = gameMode === "online" ? 3 : (difficulty === "hard" ? 3 : difficulty === "medium" ? 2 : 1);
+        if (typeof window.skinsAward === "function") window.skinsAward(lastGems);
+    }
 
     render(winLine);
     updateScoreboard();
     updateWinnerText();
     playWinnerAnimation();
+    scheduleWinOverlay();
 
     if ((gameMode === "bot" && winner === botPlayer) ||
         (gameMode === "online" && winner !== humanPlayer)) {
@@ -808,12 +856,14 @@ function endDraw() {
     gameOver = true;
     scores.draw++;
     winnerInfo = { type: "draw" };
+    lastGems = 0;
     reportResult("draw");
 
     render(null);
     updateScoreboard();
     updateWinnerText();
     playWinnerAnimation();
+    scheduleWinOverlay();
     sounds.draw();
 }
 
@@ -1229,6 +1279,93 @@ menuButton.addEventListener("click", function () {
 // ۱۱) پنجره‌های راهنما و پشتیبانی
 // ============================================================
 
+
+// ============================================================
+// صفحه‌ی آموزش سریع (۳ صفحه) و صفحه‌ی نتیجه
+// ============================================================
+const tutIcons = ["img/t_i1.png", "img/t_i2.png", "img/t_i3.png"];
+const tutPages = [
+    [["tutS1T", "tutS1D"], ["tutS2T", "tutS2D"], ["tutS3T", "tutS3D"]],
+    [["tutS4T", "rules4"], ["tutS5T", "rules5"]],
+    [["tutS6T", "rules6"], ["tutS7T", "rules7"]]
+];
+let tutPage = 0;
+function renderTutorial() {
+    const fa = lang === "fa";
+    document.querySelector("#tut-title-img").style.display = fa ? "" : "none";
+    document.querySelector("#tut-title-txt").style.display = fa ? "none" : "";
+    document.querySelector("#tut-sub").textContent = t("tutSub" + (tutPage + 1));
+    document.querySelector("#tut-steps").innerHTML = tutPages[tutPage].map(function (s, i) {
+        return '<div class="tut-step"><img class="tut-ic" src="' + tutIcons[i] + '" alt=""><div class="tut-tx"><div class="tut-h"><span class="tut-n">' +
+            (i + 1) + "</span><h4>" + t(s[0]) + "</h4></div><p>" + t(s[1]).replace("{limit}", MOVE_LIMIT) + "</p></div></div>";
+    }).join("");
+    document.querySelector("#tut-count").textContent = t("tutPageOf").replace("{n}", tutPage + 1).replace("{m}", tutPages.length);
+    document.querySelector("#tut-dots").innerHTML = tutPages.map(function (_, i) { return '<i class="' + (i === tutPage ? "on" : "") + '" data-p="' + i + '"></i>'; }).join("");
+    document.querySelector("#rules-close").textContent = tutPage < tutPages.length - 1 ? t("tutNext") : t("gotIt");
+    document.querySelector("#rules-close").dataset.last = tutPage < tutPages.length - 1 ? "" : "1";
+}
+document.querySelector("#tut-dots").addEventListener("click", function (e) {
+    if (e.target.dataset && e.target.dataset.p !== undefined) { tutPage = +e.target.dataset.p; renderTutorial(); }
+});
+
+const winOv = document.querySelector("#win-ov");
+function hideWinOverlay() {
+    clearTimeout(window.__winT);
+    winOv.classList.add("hidden");
+}
+function winConfetti() {
+    const box = document.querySelector("#win-confetti");
+    if (box.childElementCount) return;
+    const cols = ["#a855f7", "#22d3ee", "#3b82f6", "#fbbf24", "#818cf8"];
+    for (let i = 0; i < 34; i++) {
+        const p = document.createElement("i");
+        p.style.cssText = "left:" + (Math.random() * 100) + "%;background:" + cols[i % cols.length] + ";animation-delay:" + (Math.random() * 3).toFixed(2) + "s;animation-duration:" + (3.5 + Math.random() * 3).toFixed(2) + "s;transform:rotate(" + Math.floor(Math.random() * 360) + "deg)";
+        box.appendChild(p);
+    }
+}
+function showWinOverlay() {
+    if (!winnerInfo) return;
+    const two = gameMode === "two";
+    let kind = winnerInfo.type === "draw" ? "draw" : (two ? "win" : (winnerInfo.winner === humanPlayer ? "win" : "lose"));
+    const imgs = lang === "fa" && kind === "win" && !two;
+    winOv.dataset.kind = kind;
+    const t1 = document.querySelector("#win-t1"), t2 = document.querySelector("#win-t2");
+    if (imgs) { t1.innerHTML = '<img src="img/w_t1.png" alt="">'; t2.innerHTML = '<img src="img/w_t2.png" alt="">'; }
+    else {
+        t1.textContent = kind === "win" ? t("winCong") : kind === "lose" ? t("winOops") : t("winDrawT");
+        t2.textContent = two && kind === "win" ? t("winTwoSub").replace("{p}", winnerInfo.winner) : kind === "win" ? t("winWon") : kind === "lose" ? t("winLost") : t("winDrawS");
+    }
+    // امتیاز: سمت راست «شما» (یا X در بازی دونفره‌ی محلی)
+    const rival = gameMode === "online" ? (opponentName || t("opponent")) : t("bot");
+    const meP = two ? "X" : humanPlayer, otP = two ? "O" : (humanPlayer === "X" ? "O" : "X");
+    document.querySelector("#win-name-r").textContent = two ? "X" : t("winYouSide");
+    document.querySelector("#win-name-l").textContent = two ? "O" : rival;
+    document.querySelector("#win-sc-r").textContent = scores[meP];
+    document.querySelector("#win-sc-l").textContent = scores[otP];
+    document.querySelector("#win-rated").textContent = "";
+    const gm = document.querySelector("#win-gems");
+    gm.innerHTML = lastGems && kind === "win" ? '<img src="img/gem.png" alt=""><b>+' + lastGems + "</b><span>" + t("gemsWord") + "</span>" : "";
+    const sym = document.querySelector("#win-sym");
+    sym.className = "win-sym " + (kind === "draw" ? "dr" : (kind === "win" ? (two ? winnerInfo.winner : humanPlayer) : otP).toLowerCase());
+    sym.innerHTML = kind === "draw" ? "<b>X</b><b>O</b>" : "";
+    document.querySelector("#win-foot").textContent = kind === "win" ? t("winFootWin") : kind === "lose" ? t("winFootLose") : t("winFootDraw");
+    document.querySelector("#win-again").disabled = restartButton.disabled;
+    winConfetti();
+    winOv.classList.remove("hidden");
+}
+function scheduleWinOverlay() {
+    clearTimeout(window.__winT);
+    window.__winT = setTimeout(showWinOverlay, 900);
+}
+// account.js بعد از ثبت امتیاز صدا می‌زنه
+window.winShowRating = function (d, forfeit) {
+    const el = document.querySelector("#win-rated");
+    if (el && !winOv.classList.contains("hidden")) el.textContent = "♦ " + t("winRated") + " (" + (d > 0 ? "+" : "") + d + ") ♦";
+};
+document.querySelector("#win-again").addEventListener("click", function () { hideWinOverlay(); if (!restartButton.disabled) restartButton.click(); });
+document.querySelector("#win-menu").addEventListener("click", function () { hideWinOverlay(); menuButton.click(); });
+winOv.addEventListener("click", function (e) { if (e.target === winOv || e.target.id === "win-confetti") hideWinOverlay(); });
+
 function closeOverlays() {
     rulesOverlay.classList.add("hidden");
     supportOverlay.classList.add("hidden");
@@ -1236,6 +1373,8 @@ function closeOverlays() {
 
 helpButton.addEventListener("click", function () {
     closeOverlays();
+    tutPage = 0;
+    renderTutorial();
     rulesOverlay.classList.remove("hidden");
 });
 
@@ -1244,7 +1383,9 @@ supportButton.addEventListener("click", function () {
     supportOverlay.classList.remove("hidden");
 });
 
-rulesClose.addEventListener("click", closeOverlays);
+rulesClose.addEventListener("click", function () {
+    if (tutPage < tutPages.length - 1) { tutPage++; renderTutorial(); } else closeOverlays();
+});
 supportClose.addEventListener("click", closeOverlays);
 
 // کلیک روی پس‌زمینه‌ی تیره هم پنجره رو می‌بنده

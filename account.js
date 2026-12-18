@@ -59,6 +59,7 @@
     function fromMe(me) {
         return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0 };
     }
+    window.skinsPush = function (j) { if (SERVER && user && token) api("/api/skins", "POST", { d: j }).catch(function () {}); };
     function avatarHTML(idx, big, small, nm, ph) {
         var cls = "av" + (big ? " big" : "") + (small ? " sm" : "");
         ph = parseInt(ph, 10) || 0;
@@ -220,7 +221,7 @@
                 clearInterval(social.ping);
                 social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
                 social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
-                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; }
+                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; if (typeof window.skinsSync === "function") window.skinsSync(me.sk); }
                 renderCard(); renderBadge(); renderFriends();
                 if (!$("account-overlay").classList.contains("hidden")) renderOverlay();
                 break;
@@ -239,6 +240,7 @@
                 var d = parseInt(m.d, 10) || 0;
                 var ds = (d > 0 ? "+" : "") + d;
                 toast(tr(m.f ? (d >= 0 ? "forfeitWin" : "forfeitLoss") : "ratingDelta").replace("{d}", ds));
+                if (typeof window.winShowRating === "function") window.winShowRating(d, !!m.f);
                 break;
             }
             case "announce": if (typeof m.text === "string" && m.text) toast(m.text.slice(0, 200)); break;
