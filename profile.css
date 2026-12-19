@@ -1,0 +1,44 @@
+/* صفحه‌ی پروفایل بازیکن */
+#account-overlay.prf{align-items:stretch;justify-content:center;padding:0;background:#050a1e}
+#account-overlay.prf .overlay-card{width:min(100vw,460px);max-height:100vh;height:100vh;border-radius:0;border:0;padding:14px 12px 96px;box-sizing:border-box;overflow:auto;text-align:start;
+ background:radial-gradient(120% 60% at 80% 0,#2a1a66 0,transparent 60%),radial-gradient(90% 50% at 10% 30%,#0b2a6a 0,transparent 60%),#060b24;position:relative}
+.prf .pf-top{direction:ltr;display:flex;align-items:center;gap:10px;margin-bottom:8px}.prf .pf-top h2{margin:0;font-size:17px;flex:1;text-align:start}
+.prf .pf-back{width:38px;height:38px;padding:0;margin:0;border-radius:50%;border:1px solid #2a3f8a;background:#0b1538;display:grid;place-items:center}
+.prf .pf-back{font-size:28px;line-height:1;color:#fff}
+.prf .pf-hero{display:flex;align-items:center;gap:14px;padding:6px 4px 12px}
+.prf .pf-ring{position:relative;width:132px;height:132px;flex:none;border-radius:50%;padding:8px;box-sizing:border-box;border:2px solid #23c8ff;box-shadow:0 0 18px #1aa6ff88,inset 0 0 14px #1aa6ff55;display:grid;place-items:center}
+.prf .pf-ring .av{width:100%!important;height:100%!important;font-size:48px}.prf .pf-ring .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.prf .pf-badge{position:absolute;right:-6px;bottom:-4px;width:42px}
+.prf .pf-id{min-width:0;flex:1}.prf .pf-id h3{margin:0 0 4px;font-size:26px;line-height:1.1;overflow:hidden;text-overflow:ellipsis}
+.prf .pf-sub{display:flex;align-items:center;gap:6px;font-size:13px;opacity:.9}.prf .pf-sub img{height:16px}
+.prf .pf-rank{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;border:1px solid #2a5bd7;background:#0a1740}.prf .pf-rank img{height:20px}.prf .pf-rank b{color:#fff}
+.prf .pf-stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #3a3a9a;border-radius:16px;background:linear-gradient(#0d1240,#0a0f33);padding:10px 0;margin-bottom:10px}
+.prf .pf-st{display:flex;flex-direction:column;align-items:center;gap:2px;border-inline-start:1px solid #26307a}.prf .pf-st:first-child{border:0}
+.prf .pf-st img{height:34px}.prf .pf-st small{font-size:12px;opacity:.85}.prf .pf-st b{font-size:28px;line-height:1.1}
+.prf .pf-st:nth-child(odd) b{color:#38d6ff}.prf .pf-st:nth-child(even) b{color:#d46bff}
+.prf .pf-lvl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;border:1px solid #2a3f8a;border-radius:16px;background:#0a1236;padding:10px 12px;margin-bottom:10px}
+.prf .pf-lv{display:flex;align-items:center;gap:8px}.prf .pf-lv img{height:54px}.prf .pf-lv small{display:block;font-size:12px;opacity:.85}.prf .pf-lv b{font-size:34px;line-height:1;color:#38d6ff}
+.prf .pf-bar small{font-size:12px;display:block;text-align:center}.prf .pf-bar i{display:block;height:12px;border-radius:99px;background:#0b1740;border:1px solid #23306f;overflow:hidden;margin:4px 0}.prf .pf-bar u{display:block;height:100%;background:linear-gradient(90deg,#00e0ff,#9b4dff);border-radius:99px}
+.prf .pf-bar em{font-style:normal;font-size:12px;opacity:.8;display:block;text-align:end}
+.prf .pf-tag{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;border-top:1px solid #1d2a66;padding-top:8px}.prf .pf-tag b{color:#fff}.prf .pf-tag span{opacity:.75;flex:1}.prf .pf-tag img{height:20px}
+.prf .pf-sk{border:1px solid #2a3f8a;border-radius:16px;background:#0a1236;padding:10px;margin-bottom:10px}
+.prf .pf-skh{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.prf .pf-skh .gl{width:16px;height:16px;color:#ffd24a}
+.prf .pf-skg{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px}
+.prf .pf-card{margin:0;padding:8px 6px 6px;border-radius:14px;border:1px solid #2a5bd7;background:#0a1740;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:inherit;--sk-x:url(cell-x.jpg);--sk-o1:#ff3df2;--sk-o2:#ff9af8}
+.prf .pf-card b{font-size:13px}
+.prf .pf-card[data-skin=neon]{--sk-x:url(cell-x.jpg);--sk-o1:#ff3df2;--sk-o2:#ff9af8}
+.prf .pf-card[data-skin=ice]{--sk-x:url(img/skin_ice_x.png);--sk-o1:#7fe6ff;--sk-o2:#bff3ff}
+.prf .pf-card[data-skin=fire]{--sk-x:url(img/skin_fire_x.png);--sk-o1:#ff5a4d;--sk-o2:#ff9a8a}
+.prf .pf-card[data-skin=violet]{--sk-x:url(img/skin_violet_x.png);--sk-o1:#b57cff;--sk-o2:#d9b8ff}
+.prf .pf-card[data-skin=jade]{--sk-x:url(img/skin_jade_x.png);--sk-o1:#3dffa0;--sk-o2:#a6ffd2}
+.prf .pf-card[data-skin=rose]{--sk-x:url(img/skin_rose_x.png);--sk-o1:#ff6fb5;--sk-o2:#ffb3d8}
+.prf .pf-card .sk-px,.prf .pf-card .sk-po{display:block;width:72px;height:72px;border-radius:12px;background-color:#0b1330;flex:1;max-height:76px}
+.prf .pf-card .sk-px{background:#0b1330 var(--sk-x) center/90% no-repeat}
+.prf .pf-card .sk-po{background:radial-gradient(circle,#0b1330 0 34%,var(--sk-o2) 36% 40%,var(--sk-o1) 42% 58%,var(--sk-o2) 60% 64%,#0b1330 67%)}
+.prf .pf-card.shop>img:first-of-type{width:100%;height:76px;object-fit:contain;flex:none}.prf .pf-card .pf-ok{margin-top:auto}.prf .pf-card .sk-px,.prf .pf-card .sk-po{flex:none!important;height:76px!important;width:100%!important;max-height:none!important}
+.prf .pf-ok{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:5px 0;border-radius:10px;background:#0f1f55;font-size:12px}.prf .pf-ok img{height:14px}
+.prf .pf-edit{margin:0 0 10px;font-size:14px}.prf .pf-edit summary{cursor:pointer;opacity:.8;padding:6px 2px}
+.prf .pf-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100vw,460px);display:grid;grid-template-columns:repeat(5,1fr);background:#070d2b;border-top:1px solid #1d2a66;padding:8px 4px 12px;box-sizing:border-box;z-index:3}
+.prf .pf-nav button{margin:0;padding:6px 0;border:0;background:none;box-shadow:none;color:#c7d3ff;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.prf .pf-nav .gl{width:22px;height:22px}
+.prf .pf-nav .home{position:relative;top:-14px;color:#fff}.prf .pf-nav .hb{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#5b3df5,#8e3dff);box-shadow:0 0 16px #7a3dff;display:grid;place-items:center}.prf .pf-nav .home .gl{width:28px;height:28px}

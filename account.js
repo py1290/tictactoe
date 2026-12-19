@@ -444,6 +444,38 @@
         if (e.target && e.target.id === "acc-photo-file") { pickPhoto(e.target.files && e.target.files[0]); e.target.value = ""; }
     });
 
+
+    // ---------- صفحه‌ی پروفایل ----------
+    function profileHTML(avs) {
+        var fa = isFa(), w = user.stats.w, l = user.stats.l, d = user.stats.d, n = w + l + d;
+        var pct = n ? Math.round(w * 100 / n) : 0;
+        var xp = w * 10 + d * 4 + l * 2, lvl = Math.floor(xp / 100) + 1, cur = xp % 100;
+        var T = fa ? { title: "پروفایل بازیکن", sub: "قهرمان tic-tac-toe فارسی", rank: "رتبه", w: "برد", l: "باخت", d: "مساوی", p: "درصد برد", lv: "سطح", prog: "پیشرفت تا سطح", tag: "هر حرکت، یک استراتژی.", tag2: "ادامه بده، قهرمان بمان!", sk: "اسکین‌های بازشده", eq: "مجهز شده", shop: "فروشگاه", shopS: "خرید با الماس", home: "خانه", lb: "رتبه‌بندی", fr: "دوستان", skn: "اسکین‌ها", edit: "ویرایش پروفایل" }
+                        : { title: "Player profile", sub: "Tic-tac-toe champion", rank: "Rank", w: "Wins", l: "Losses", d: "Draws", p: "Win rate", lv: "Level", prog: "Progress to level", tag: "Every move is a strategy.", tag2: "Keep going, stay a champion!", sk: "Unlocked skins", eq: "Equipped", shop: "Shop", shopS: "Buy with gems", home: "Home", lb: "Leaderboard", fr: "Friends", skn: "Skins", edit: "Edit profile" };
+        var sk = document.body.dataset.skin || "neon";
+        var skName = window.t ? window.t("skinN_" + sk) : sk;
+        var st = function (img, v, lab) { return '<div class="pf-st"><img src="img/' + img + '" alt=""><small>' + lab + "</small><b>" + (typeof v === "string" ? v : String(v)) + "</b></div>"; };
+        return '<div class="pf-top"><button type="button" id="acc-close" class="pf-back" aria-label="back">‹</button><h2>' + T.title + '</h2></div>' +
+            '<div class="pf-hero"><div class="pf-ring">' + avatarHTML(user.avatar, true, false, user.name, user.ph) + '<img class="pf-badge" src="img/p_badge.png" alt=""></div>' +
+            '<div class="pf-id"><h3 dir="auto">' + esc(user.name) + '</h3><div class="pf-sub"><img src="img/p_crown.png" alt=""><span>' + T.sub + '</span></div>' +
+            (SERVER ? '<div class="pf-rank"><img src="img/p_shield.png" alt=""><span>' + T.rank + ": <b>" + String(user.rating) + "</b></span></div>" : "") + "</div></div>" +
+            '<div class="pf-stats">' + st("p_trophy.png", w, T.w) + st("p_swords.png", l, T.l) + st("p_layers.png", d, T.d) + st("p_chart.png", String(pct) + (fa ? "٪" : "%"), T.p) + "</div>" +
+            '<div class="pf-lvl"><div class="pf-lv"><img src="img/p_level.png" alt=""><span><small>' + T.lv + "</small><b>" + String(lvl) + '</b></span></div>' +
+            '<div class="pf-bar"><small>' + T.prog + " " + String(lvl + 1) + '</small><i><u style="width:' + cur + '%"></u></i><em>' + String(cur) + " / " + String(100) + " XP</em></div>" +
+            '<div class="pf-tag"><b>' + T.tag + "</b><span>" + T.tag2 + '</span><img src="img/p_dia.png" alt=""></div></div>' +
+            '<div class="pf-sk"><div class="pf-skh"><i class="gl" style="--ic:var(--i-star)"></i>' + T.sk + '</div><div class="pf-skg">' +
+            '<button type="button" id="prf-sk" class="pf-card" data-skin="' + sk + '"><b>' + skName + ' X</b><i class="sk-px"></i><span class="pf-ok">' + T.eq + '</span></button>' +
+            '<button type="button" id="prf-sk2" class="pf-card" data-skin="' + sk + '"><b>' + skName + ' O</b><i class="sk-po"></i><span class="pf-ok">' + T.eq + '</span></button>' +
+            '<button type="button" id="prf-sk3" class="pf-card shop"><b>' + T.shop + '</b><img src="img/p_board.png" alt=""><span class="pf-ok"><img src="img/gem.png" alt="">' + T.shopS + "</span></button></div></div>" +
+            '<details class="pf-edit"><summary>' + T.edit + "</summary>" +
+            '<div class="acc-label">' + tr("accAvatar") + '</div><div class="acc-avs">' + avs + "</div>" +
+            (SERVER ? '<div class="acc-actions acc-photo"><button type="button" id="acc-photo" data-icon="image">' + tr("accPhotoUp") + "</button>" + (user.ph ? '<button type="button" id="acc-photo-del" data-icon="trash">' + tr("accPhotoDel") + "</button>" : "") + '</div><input type="file" id="acc-photo-file" accept="image/*" class="hidden"><p class="acc-hint" id="acc-photo-msg" style="margin:4px 0 0"></p>' : "") +
+            '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + "</button></div>" +
+            (SERVER ? '<button type="button" class="acc-link danger" id="acc-delete" data-icon="trash">' + tr("accDelete") + "</button>" : "") + "</details>" +
+            '<nav class="pf-nav"><button type="button" id="prf-set"><i class="gl" style="--ic:var(--i-bolt)"></i>' + (fa ? "تنظیمات" : "Settings") + '</button><button type="button" id="prf-fr"><i class="gl" style="--ic:var(--i-users)"></i>' + T.fr + '</button>' +
+            '<button type="button" id="prf-home" class="home"><span class="hb"><i class="gl" style="--ic:var(--i-home)"></i></span>' + T.home + '</button><button type="button" id="prf-sk4"><i class="gl" style="--ic:var(--i-gem)"></i>' + T.skn + '</button><button type="button" id="prf-lb"><i class="gl" style="--ic:var(--i-trophy)"></i>' + T.lb + "</button></nav>";
+    }
+
     function renderOverlay() {
         var box = $("account-overlay-box") || (overlay("account-overlay"), $("account-overlay-box"));
         var h;
@@ -451,15 +483,7 @@
             var avs = AVATARS.map(function (a, i) {
                 return '<button type="button" data-av="' + i + '" class="' + (i === user.avatar ? "on" : "") + '" aria-label="' + tr("accAvatar") + " " + (i + 1) + '">' + avatarHTML(i) + "</button>";
             }).join("");
-            h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" + avatarHTML(user.avatar, true, false, user.name, user.ph) +
-                '<h3 style="margin:10px 0 2px">' + esc(user.name) + "</h3>" +
-                '<span class="acc-badge">' + tr(SERVER ? "accOnServer" : "accOnDevice") + "</span>" +
-                (SERVER ? '<div class="acc-rating">' + tr("accRating") + ": <b>" + user.rating + "</b></div>" : "") +
-                '<div class="acc-stats"><div><b>' + user.stats.w + "</b><small>" + tr("accWins") + "</small></div><div><b>" + user.stats.l + "</b><small>" + tr("accLosses") + "</small></div><div><b>" + user.stats.d + "</b><small>" + tr("accDraws") + "</small></div></div>" +
-                '<div class="acc-label">' + tr("accAvatar") + '</div><div class="acc-avs">' + avs + "</div>" +
-                (SERVER ? '<div class="acc-actions acc-photo"><button type="button" id="acc-photo" data-icon="image">' + tr("accPhotoUp") + "</button>" + (user.ph ? '<button type="button" id="acc-photo-del" data-icon="trash">' + tr("accPhotoDel") + "</button>" : "") + '</div><input type="file" id="acc-photo-file" accept="image/*" class="hidden"><p class="acc-hint" id="acc-photo-msg" style="margin:4px 0 0"></p>' : "") +
-                '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + '</button><button type="button" id="acc-close">' + tr("accClose") + "</button></div>" +
-                (SERVER ? '<button type="button" class="acc-link danger" id="acc-delete" data-icon="trash">' + tr("accDelete") + "</button>" : "");
+            h = profileHTML(avs);
         } else {
             h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" +
                 '<div class="acc-tabs"><button type="button" data-tab="login" class="' + (tab === "login" ? "on" : "") + '">' + tr("accLogin") + '</button><button type="button" data-tab="signup" class="' + (tab === "signup" ? "on" : "") + '">' + tr("accSignup") + "</button></div>" +
@@ -471,6 +495,7 @@
                 '<button type="button" class="acc-link" id="acc-close">' + tr("accGuest") + "</button>" +
                 '<p class="acc-hint">' + tr(SERVER ? "accHintServer" : "accHintLocal") + "</p>";
         }
+        $("account-overlay").classList.toggle("prf", !!user);
         box.innerHTML = h;
     }
 
@@ -718,7 +743,11 @@
             if (b.id === "nd-later" || b.id === "ns-later") { snooze(); hideSheet(); updateNudge(); return; }
             if (b.dataset.close) { close(b.dataset.close); return; }
             if (b.closest("#account-overlay")) {
-                if (b.id === "acc-close") close("account-overlay");
+                if (b.id === "acc-close" || b.id === "prf-home") close("account-overlay");
+                else if (b.id === "prf-lb") { close("account-overlay"); openLeaderboard(); }
+                else if (b.id === "prf-fr") { close("account-overlay"); openFriends(); }
+                else if (b.id === "prf-set") { close("account-overlay"); var so = $("settings-open"); if (so) so.click(); }
+                else if (/^prf-sk/.test(b.id)) { if (window.skinsOpen) window.skinsOpen(); }
                 else if (b.id === "acc-logout") logout();
                 else if (b.id === "acc-delete") deleteAccount();
                 else if (b.id === "acc-photo") { var fi = $("acc-photo-file"); if (fi) fi.click(); }
