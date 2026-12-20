@@ -89,7 +89,7 @@ const translations = {
         winBot: "بات برنده شد!",
         winDraw: "مساوی شد!",
         gemsWord: "الماس", skinsTitle: "اسکین‌ها", skinsBalance: "الماس تو", skinOwned: "باز شده", skinEquipped: "مجهز شده", skinEquip: "تجهیز", skinBuy: "خرید",
-        skinNeed: "الماس کافی نداری؛ با بردن بازی الماس بگیر", skinHint: "با هر برد الماس می‌گیری (بات آسون ۱، متوسط ۲، سخت ۳، آنلاین ۳) و با الماس اسکین می‌خری.",
+        skinNeed: "الماس کافی نداری؛ با بردن بازی الماس بگیر", skinHint: "با هر برد در بازی آنلاین ۳ الماس می‌گیری و با الماس اسکین می‌خری.",
         skinN_neon: "نئونی", skinN_ice: "یخی", skinN_fire: "آتشین", skinN_violet: "بنفش", skinN_jade: "زمردی", skinN_rose: "صورتی",
         tutTitle: "آموزش سریع",
         tutSub1: "با سه مرحله ساده بازی را یاد بگیرید", tutSub2: "نکته‌های تکمیلی بازی", tutSub3: "بازی آنلاین و حساب کاربری",
@@ -342,7 +342,7 @@ const translations = {
         winBot: "Bot wins!",
         winDraw: "It's a draw!",
         gemsWord: "gems", skinsTitle: "Skins", skinsBalance: "Your gems", skinOwned: "Owned", skinEquipped: "Equipped", skinEquip: "Equip", skinBuy: "Buy",
-        skinNeed: "Not enough gems; win games to earn more", skinHint: "Earn gems with every win (Bot easy 1, medium 2, hard 3, online 3) and spend them on skins.",
+        skinNeed: "Not enough gems; win games to earn more", skinHint: "Earn 3 gems for every online win and spend them on skins.",
         skinN_neon: "Neon", skinN_ice: "Ice", skinN_fire: "Fire", skinN_violet: "Violet", skinN_jade: "Jade", skinN_rose: "Rose",
         tutTitle: "Quick tutorial",
         tutSub1: "Learn the game in three simple steps", tutSub2: "A few more tips", tutSub3: "Online play and accounts",
@@ -833,8 +833,8 @@ function endGame(winLine) {
     winnerInfo = { type: "win", winner: winner };
     reportResult(winner === humanPlayer ? "win" : "loss");
     lastGems = 0;
-    if (winner === humanPlayer && (gameMode === "bot" || gameMode === "online")) {
-        lastGems = gameMode === "online" ? 3 : (difficulty === "hard" ? 3 : difficulty === "medium" ? 2 : 1);
+    if (winner === humanPlayer && gameMode === "online") {
+        lastGems = 3;
         if (typeof window.skinsAward === "function") window.skinsAward(lastGems);
     }
 

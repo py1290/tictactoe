@@ -26,15 +26,15 @@
 .prf .pf-skg{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px}
 .prf .pf-card{margin:0;padding:8px 6px 6px;border-radius:14px;border:1px solid #2a5bd7;background:#0a1740;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;font:inherit;--sk-x:url(cell-x.jpg);--sk-o1:#ff3df2;--sk-o2:#ff9af8}
 .prf .pf-card b{font-size:13px}
-.prf .pf-card[data-skin=neon]{--sk-x:url(cell-x.jpg);--sk-o1:#ff3df2;--sk-o2:#ff9af8}
-.prf .pf-card[data-skin=ice]{--sk-x:url(img/skin_ice_x.png);--sk-o1:#7fe6ff;--sk-o2:#bff3ff}
-.prf .pf-card[data-skin=fire]{--sk-x:url(img/skin_fire_x.png);--sk-o1:#ff5a4d;--sk-o2:#ff9a8a}
-.prf .pf-card[data-skin=violet]{--sk-x:url(img/skin_violet_x.png);--sk-o1:#b57cff;--sk-o2:#d9b8ff}
-.prf .pf-card[data-skin=jade]{--sk-x:url(img/skin_jade_x.png);--sk-o1:#3dffa0;--sk-o2:#a6ffd2}
-.prf .pf-card[data-skin=rose]{--sk-x:url(img/skin_rose_x.png);--sk-o1:#ff6fb5;--sk-o2:#ffb3d8}
+.prf .pf-card[data-skin=neon]{--sk-x:url(cell-x.jpg);--sk-o:url(cell-o.jpg);--sk-o1:#ff3df2;--sk-o2:#ff9af8}
+.prf .pf-card[data-skin=ice]{--sk-x:url(img/skin_ice_x.png);--sk-o:url(img/skin_ice_o.png);--sk-o1:#7fe6ff;--sk-o2:#bff3ff}
+.prf .pf-card[data-skin=fire]{--sk-x:url(img/skin_fire_x.png);--sk-o:url(img/skin_fire_o.png);--sk-o1:#ff5a4d;--sk-o2:#ff9a8a}
+.prf .pf-card[data-skin=violet]{--sk-x:url(img/skin_violet_x.png);--sk-o:url(img/skin_violet_o.png);--sk-o1:#b57cff;--sk-o2:#d9b8ff}
+.prf .pf-card[data-skin=jade]{--sk-x:url(img/skin_jade_x.png);--sk-o:url(img/skin_jade_o.png);--sk-o1:#3dffa0;--sk-o2:#a6ffd2}
+.prf .pf-card[data-skin=rose]{--sk-x:url(img/skin_rose_x.png);--sk-o:url(img/skin_rose_o.png);--sk-o1:#ff6fb5;--sk-o2:#ffb3d8}
 .prf .pf-card .sk-px,.prf .pf-card .sk-po{display:block;width:72px;height:72px;border-radius:12px;background-color:#0b1330;flex:1;max-height:76px}
 .prf .pf-card .sk-px{background:#0b1330 var(--sk-x) center/90% no-repeat}
-.prf .pf-card .sk-po{background:radial-gradient(circle,#0b1330 0 34%,var(--sk-o2) 36% 40%,var(--sk-o1) 42% 58%,var(--sk-o2) 60% 64%,#0b1330 67%)}
+.prf .pf-card .sk-po{background:#0b1330 var(--sk-o) center/92% no-repeat}
 .prf .pf-card.shop>img:first-of-type{width:100%;height:76px;object-fit:contain;flex:none}.prf .pf-card .pf-ok{margin-top:auto}.prf .pf-card .sk-px,.prf .pf-card .sk-po{flex:none!important;height:76px!important;width:100%!important;max-height:none!important}
 .prf .pf-ok{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:5px 0;border-radius:10px;background:#0f1f55;font-size:12px}.prf .pf-ok img{height:14px}
 .prf .pf-edit{margin:0 0 10px;font-size:14px}.prf .pf-edit summary{cursor:pointer;opacity:.8;padding:6px 2px}
@@ -42,3 +42,86 @@
 .prf .pf-nav button{margin:0;padding:6px 0;border:0;background:none;box-shadow:none;color:#c7d3ff;font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
 .prf .pf-nav .gl{width:22px;height:22px}
 .prf .pf-nav .home{position:relative;top:-14px;color:#fff}.prf .pf-nav .hb{width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,#5b3df5,#8e3dff);box-shadow:0 0 16px #7a3dff;display:grid;place-items:center}.prf .pf-nav .home .gl{width:28px;height:28px}
+
+/* ===== حالت روشن ===== */
+body.light #account-overlay.prf{background:#e9efff}
+body.light #account-overlay.prf .overlay-card{color:#14204a;background:radial-gradient(120% 60% at 80% 0,#d9ccff 0,transparent 60%),radial-gradient(90% 50% at 10% 30%,#c4dcff 0,transparent 60%),#eef3ff}
+body.light .prf .pf-top h2,body.light .prf .pf-id h3{color:#14204a}
+body.light .prf .pf-back{background:#fff;border-color:#9fb6ff;color:#14204a}
+body.light .prf .pf-ring{box-shadow:0 0 14px #1aa6ff66,inset 0 0 10px #1aa6ff33;background:#fff}
+body.light .prf .pf-sub{color:#3a4a80}
+body.light .prf .pf-rank{background:#fff;border-color:#9fb6ff}
+body.light .prf .pf-rank b{color:#14204a}
+body.light .prf .pf-stats,body.light .prf .pf-lvl,body.light .prf .pf-sk{background:#fff;border-color:#b9c9ff;box-shadow:0 2px 10px #5b7dff22}
+body.light .prf .pf-st{border-color:#dbe4ff}
+body.light .prf .pf-st small,body.light .prf .pf-bar small,body.light .prf .pf-bar em,body.light .prf .pf-lv small{color:#3a4a80;opacity:1}
+body.light .prf .pf-st:nth-child(odd) b,body.light .prf .pf-lv b{color:#0b86b3}
+body.light .prf .pf-st:nth-child(even) b{color:#a02fd9}
+body.light .prf .pf-bar i{background:#e3eaff;border-color:#c3d0ff}
+body.light .prf .pf-tag{border-color:#dbe4ff}body.light .prf .pf-tag b{color:#14204a}body.light .prf .pf-tag span{color:#3a4a80;opacity:1}
+body.light .prf .pf-skh{color:#14204a}
+body.light .prf .pf-card{background:#f2f6ff;border-color:#9fb6ff;color:#14204a}
+body.light .prf .pf-ok{background:#e1e9ff;color:#14204a}
+body.light .prf .pf-edit summary{color:#3a4a80}
+body.light .prf .pf-nav{background:#fff;border-color:#c3d0ff}
+body.light .prf .pf-nav button{color:#33406b}
+body.light .prf .pf-nav .home{color:#14204a}
+
+/* ===== رتبه‌بندی در حالت روشن ===== */
+body.light #lb-overlay{background:rgba(214,224,255,.88)}
+body.light #lb-overlay .overlay-card{color:#14204a;border-color:#9fb6ff;box-shadow:0 0 24px #5b7dff33;
+ background:radial-gradient(90% 40% at 50% 0,rgba(124,58,237,.22),transparent 70%),linear-gradient(rgba(99,102,241,.07) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(99,102,241,.07) 1px,transparent 1px) 0 0/28px 28px,#eef2ff}
+body.light #lb-overlay .lbx-hero{filter:drop-shadow(0 2px 6px #1b3a8a66) saturate(1.2) brightness(.82)}
+body.light #lb-overlay .lbx-back{background:#fff;border-color:#9fb6ff;color:#14204a}
+body.light #lb-overlay .lbx-sub{color:#3a4a80;opacity:1}
+body.light #lb-overlay .lbx-row{background:#fff;border-color:#c3d0ff;color:#14204a}
+body.light #lb-overlay .lbx-top.t1{background:linear-gradient(135deg,#fff3c4,#ffe39a)}
+body.light #lb-overlay .lbx-top.t2{background:linear-gradient(135deg,#eef2f7,#d5dde8)}
+body.light #lb-overlay .lbx-top.t3{background:linear-gradient(135deg,#ffe3cd,#f3c9a4)}
+body.light #lb-overlay .lbx-top{color:#14204a}
+body.light #lb-overlay .lbx-medal b{text-shadow:none;color:#14204a}
+body.light #lb-overlay .lbx-tag{background:#ece6ff;border-color:#b9a4ff;color:#3b1d8a}
+body.light #lb-overlay .lbx-sc{border-color:#c3d0ff}
+body.light #lb-overlay .lbx-rk::after{background:#fff}
+body.light #lb-overlay .lbx-rk.big::after{background:#d9f6ff}
+body.light #lb-overlay .lbx-chip{background:#fff;color:#14204a}
+body.light #lb-overlay .lbx-you{background:#fff;color:#14204a;border-color:#7aa2ff}
+body.light #lb-overlay .lbx-note,body.light #lb-overlay .lbx-gap{color:#3a4a80}
+
+/* ===== آموزش / نتیجه / منوی آنلاین در حالت روشن ===== */
+body.light #rules-overlay.overlay{background:rgba(214,224,255,.9)}
+body.light .tut-card{color:#14204a;border-color:#9fb6ff;background:radial-gradient(80% 30% at 50% 0,rgba(124,58,237,.18),transparent 70%),linear-gradient(#fff,#eef2ff)!important;box-shadow:0 0 26px #5b7dff44}
+body.light #tut-sub,body.light .tut-tx p,body.light .tut-count{color:#3a4a80}
+body.light .tut-h h4{color:#14204a}
+body.light .tut-step{background:#fff;border-color:#c3d0ff}
+body.light .tut-dots i{background:#b9c5e6}
+body.light #tut-title-txt{filter:none}
+body.light .win-ov{background:radial-gradient(70% 40% at 50% 38%,rgba(99,102,241,.25),transparent 70%),#e9efff}
+body.light .win-box{color:#14204a}
+body.light .win-label,body.light .win-foot,body.light .win-rated{color:#3a4a80}
+body.light .win-t1{color:#0b86b3;text-shadow:0 0 14px rgba(34,211,238,.5)}
+body.light .win-ov[data-kind=lose] .win-t1{color:#c0307a}body.light .win-ov[data-kind=draw] .win-t1{color:#b07a05}
+body.light .win-score{background:#fff;border-color:#9fb6ff}
+body.light .win-score .side{color:#0b86b3}
+body.light .win-sec{color:#14204a}
+body.light body #online-menu:not(.hidden),body.light #online-menu:not(.hidden){border-color:#9fb6ff;box-shadow:0 0 24px #5b7dff33;background:radial-gradient(80% 30% at 50% 0,rgba(59,130,246,.18),transparent 70%),radial-gradient(60% 30% at 100% 55%,rgba(124,58,237,.12),transparent 70%),#eef2ff}
+body.light #online-menu .olc-top>p#online-title,body.light #online-menu .olc b{color:#14204a}
+body.light #online-menu .olc{background:#fff}
+body.light #online-menu .olc b{border-color:#dbe4ff}
+body.light #online-menu .olc-d{color:#3a4a80}
+body.light #online-menu .olc-round{background:#fff}
+body.light #online-menu .olc-arrow{background:#14204a}
+body.light #online-menu .olc-status{background:#fff;border-color:#c3d0ff}
+body.light #online-menu .olc-status #online-msg{color:#3a4a80}
+body.light #online-menu .olc-tabs button{color:#33406b}
+body.light #online-menu .olc-tabs{border-color:#c3d0ff}
+body.light #online-menu .online-room-label{color:#3a4a80}
+body.light .tut-title-img,body.light .win-t1 img,body.light .win-t2 img{filter:invert(1) hue-rotate(180deg) saturate(1.5)}
+body.light #tut-title-txt{color:#14204a}
+body.light.light.light .win-sym.x{background-color:#0b1330!important;border-radius:30px;box-shadow:0 0 26px #0b133055}
+body.light.light.light .win-sym.o{background-color:#0b1330!important;border-radius:999px;box-shadow:0 0 26px #0b133055}
+body.light .prf .pf-st img,body.light .prf .pf-lv img,body.light .prf .pf-sub img,body.light .prf .pf-rank img,body.light .prf .pf-tag img{filter:saturate(1.7) brightness(.8)}
+body.light #lb-overlay .lbx-hero{filter:saturate(1.6) brightness(.78) drop-shadow(0 1px 3px #1b3a8a55)}
+body.light.light.light .win-sym.x,body.light.light.light .win-sym.o{mix-blend-mode:normal!important}
+body.light #lb-overlay .lbx-hero{mix-blend-mode:multiply}
+body.light #lb-overlay .lbx-hero{content:url(img/lb-head_light.png)}
