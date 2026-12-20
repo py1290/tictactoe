@@ -417,7 +417,10 @@
     // عکس پروفایل: برش مربعی ۹۶ پیکسل، JPEG کوچک؛ سرور فقط JPEG کوچک می‌پذیره
     function sendPhoto(d) {
         return api("/api/photo", "POST", { d: d }).then(function (r) {
-            if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; renderOverlay(); renderCard(); }
+            if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; renderOverlay(); renderCard(); if (r.j.wait) toast(tr("accPhotoWait")); }
+            else if (r.j && r.j.e === "photobad") toast(tr("accPhotoBad"));
+            else if (r.j && r.j.e === "photolock") toast(tr("accPhotoLock"));
+            else if (r.j && r.j.e === "photolimit") toast(tr("accPhotoLimit"));
             else if (r.status === 429) toast(tr("accPhotoRate"));
             else toast(tr("accPhotoErr"));
         }).catch(function () { toast(tr("accPhotoErr")); });
