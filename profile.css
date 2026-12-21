@@ -125,3 +125,42 @@ body.light #lb-overlay .lbx-hero{filter:saturate(1.6) brightness(.78) drop-shado
 body.light.light.light .win-sym.x,body.light.light.light .win-sym.o{mix-blend-mode:normal!important}
 body.light #lb-overlay .lbx-hero{mix-blend-mode:multiply}
 body.light #lb-overlay .lbx-hero{content:url(img/lb-head_light.png)}
+
+/* ===== نزدیک‌تر به طرح: ردیف سطح، سربرگ، حلقه، دکمه‌ی خانه ===== */
+.prf .pf-top{gap:8px}.prf .pf-top h2{font-size:18px;font-weight:800}
+.prf .pf-logo{margin-inline-start:auto;display:grid;place-items:center}.prf .pf-logo img{height:44px}
+.prf .pf-more{margin:0;padding:0 6px;border:0;background:none;box-shadow:none;color:#cfe3ff;font-size:18px;letter-spacing:2px;width:auto;height:auto}
+.prf .pf-ring{box-shadow:0 0 0 7px rgba(35,200,255,.12),0 0 0 8px rgba(35,200,255,.45),0 0 22px #1aa6ff88,inset 0 0 14px #1aa6ff55;margin:6px 8px 6px 6px}
+.prf .pf-id h3{font-size:34px;font-weight:800;letter-spacing:.2px}
+.prf .pf-rk{display:flex;align-items:center;gap:12px;margin-top:8px;direction:ltr;flex-wrap:wrap}.prf .pf-rk .pf-rank{margin-top:0}
+.prf .pf-rd{font-style:normal;color:#38d6ff;font-weight:700;font-size:15px}
+.prf .pf-lvl{grid-template-columns:auto 1fr 1.2fr;gap:0;padding:8px 10px;direction:ltr}
+.prf .pf-lv{padding-inline-end:10px;border-inline-end:1px solid #26307a}
+.prf .pf-bar{padding:0 10px;border-inline-end:1px solid #26307a}
+.prf .pf-tag{grid-column:auto;border:0;padding:0 2px 0 6px;flex-direction:column;align-items:flex-end;direction:rtl;gap:2px;position:relative}
+.prf .pf-tag b{font-size:15px;font-weight:800;text-align:end}.prf .pf-tag span{font-size:12px;flex:none;display:block}
+.prf .pf-tag img{position:absolute;right:2px;bottom:-2px;height:20px}
+.prf .pf-bar{direction:rtl}
+.prf .pf-skh{justify-content:flex-start}
+.prf .pf-skh::after{content:"\1F512";font-size:14px;opacity:.85}.prf .pf-skh .gl{display:none}
+.prf .pf-ok::before{content:"";width:16px;height:16px;border-radius:50%;border:1.5px solid #34d399;background:radial-gradient(circle,#34d399 0 3px,transparent 4px);flex:none}
+.prf .pf-card.shop .pf-ok::before{display:none}
+.prf .pf-nav .hb{width:62px;height:62px;border-radius:0;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:linear-gradient(135deg,#4f2fe0,#8e3dff);box-shadow:none;position:relative}
+.prf .pf-nav .hb::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:#0a0f33}
+.prf .pf-nav .hb .gl{position:relative;z-index:1;color:#a78bfa}
+body.light .prf .pf-nav .hb::before{background:#fff}
+body.light .prf .pf-rd{color:#0b86b3}body.light .prf .pf-more{color:#14204a}
+body.light .prf .pf-lv,body.light .prf .pf-bar{border-color:#dbe4ff}
+
+/* ===== چیدمان چپ‌به‌راست مثل طرح ===== */
+.prf .pf-hero{direction:ltr}.prf .pf-id{text-align:left}.prf .pf-id h3{text-align:left}
+.prf .pf-sub{direction:rtl;justify-content:flex-end;flex-direction:row-reverse;gap:6px}.prf .pf-sub{justify-content:flex-start}
+.prf .pf-ring{width:120px;height:120px}
+.prf .pf-rk{flex-wrap:nowrap;gap:8px}.prf .pf-rank{padding:5px 10px;font-size:14px;white-space:nowrap}.prf .pf-rd{font-size:13px;white-space:nowrap}
+.prf .pf-stats{direction:ltr}
+.prf .pf-lvl{grid-template-columns:auto 1fr 1.25fr}
+.prf .pf-tag b{white-space:nowrap;font-size:13.5px}.prf .pf-tag span{white-space:nowrap;font-size:10.5px;padding-inline-end:22px}
+.prf .pf-bar small{font-size:11px}
+.prf .pf-skg{direction:ltr}.prf .pf-skh{direction:rtl}
+.prf .pf-card .sk-px,.prf .pf-card .sk-po{height:62px!important}.prf .pf-card.shop>img:first-of-type{height:62px}
+.prf .pf-nav{direction:ltr}

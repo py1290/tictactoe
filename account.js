@@ -452,19 +452,20 @@
     function profileHTML(avs) {
         var fa = isFa(), w = user.stats.w, l = user.stats.l, d = user.stats.d, n = w + l + d;
         var pct = n ? Math.round(w * 100 / n) : 0;
-        var xp = w * 10 + d * 4 + l * 2, lvl = Math.floor(xp / 100) + 1, cur = xp % 100;
+        var xb = (window.econ && window.econ.get().x) || 0, xp = w * 10 + d * 4 + l * 2 + xb, lvl = Math.floor(xp / 100) + 1, cur = xp % 100, rd = Math.round(Math.max(30, 350 / Math.sqrt(1 + n / 3)));
+        if (window.econLevel) setTimeout(function () { window.econLevel(lvl); }, 0);
         var T = fa ? { title: "پروفایل بازیکن", sub: "قهرمان tic-tac-toe فارسی", rank: "رتبه", w: "برد", l: "باخت", d: "مساوی", p: "درصد برد", lv: "سطح", prog: "پیشرفت تا سطح", tag: "هر حرکت، یک استراتژی.", tag2: "ادامه بده، قهرمان بمان!", sk: "اسکین‌های بازشده", eq: "مجهز شده", shop: "فروشگاه", shopS: "خرید با الماس", home: "خانه", lb: "رتبه‌بندی", fr: "دوستان", skn: "اسکین‌ها", edit: "ویرایش پروفایل" }
                         : { title: "Player profile", sub: "Tic-tac-toe champion", rank: "Rank", w: "Wins", l: "Losses", d: "Draws", p: "Win rate", lv: "Level", prog: "Progress to level", tag: "Every move is a strategy.", tag2: "Keep going, stay a champion!", sk: "Unlocked skins", eq: "Equipped", shop: "Shop", shopS: "Buy with gems", home: "Home", lb: "Leaderboard", fr: "Friends", skn: "Skins", edit: "Edit profile" };
         var sk = document.body.dataset.skin || "neon";
         var skName = window.t ? window.t("skinN_" + sk) : sk;
         var st = function (img, v, lab) { return '<div class="pf-st"><img src="img/' + img + '" alt=""><small>' + lab + "</small><b>" + (typeof v === "string" ? v : String(v)) + "</b></div>"; };
-        return '<div class="pf-top"><button type="button" id="acc-close" class="pf-back" aria-label="back">‹</button><h2>' + T.title + '</h2></div>' +
+        return '<div class="pf-top"><button type="button" id="acc-close" class="pf-back" aria-label="back">‹</button><h2>' + T.title + '</h2><span class="pf-logo"><img src="img/q_logo.png" alt=""></span><button type="button" id="prf-more" class="pf-more" aria-label="more">\u2022\u2022\u2022</button></div>' +
             '<div class="pf-hero"><div class="pf-ring">' + avatarHTML(user.avatar, true, false, user.name, user.ph) + '<img class="pf-badge" src="img/p_badge.png" alt=""></div>' +
             '<div class="pf-id"><h3 dir="auto">' + esc(user.name) + '</h3><div class="pf-sub"><img src="img/p_crown.png" alt=""><span>' + T.sub + '</span></div>' +
-            (SERVER ? '<div class="pf-rank"><img src="img/p_shield.png" alt=""><span>' + T.rank + ": <b>" + String(user.rating) + "</b></span></div>" : "") + "</div></div>" +
+            (SERVER ? '<div class="pf-rk"><div class="pf-rank"><img src="img/p_shield.png" alt=""><span>' + T.rank + ": <b>" + String(user.rating) + '</b></span></div><i class="pf-rd">RD \u00b1' + rd + "</i></div>" : "") + "</div></div>" +
             '<div class="pf-stats">' + st("p_trophy.png", w, T.w) + st("p_swords.png", l, T.l) + st("p_layers.png", d, T.d) + st("p_chart.png", String(pct) + (fa ? "٪" : "%"), T.p) + "</div>" +
             '<div class="pf-lvl"><div class="pf-lv"><img src="img/p_level.png" alt=""><span><small>' + T.lv + "</small><b>" + String(lvl) + '</b></span></div>' +
-            '<div class="pf-bar"><small>' + T.prog + " " + String(lvl + 1) + '</small><i><u style="width:' + cur + '%"></u></i><em>' + String(cur) + " / " + String(100) + " XP</em></div>" +
+            '<div class="pf-bar"><small>' + T.prog + " " + String(lvl + 1) + '</small><i><u style="width:' + cur + '%"></u></i><em>' + String(cur) + " / 100 XP</em></div>" +
             '<div class="pf-tag"><b>' + T.tag + "</b><span>" + T.tag2 + '</span><img src="img/p_dia.png" alt=""></div></div>' +
             '<div class="pf-sk"><div class="pf-skh"><i class="gl" style="--ic:var(--i-star)"></i>' + T.sk + '</div><div class="pf-skg">' +
             '<button type="button" id="prf-sk" class="pf-card" data-skin="' + sk + '"><b>' + skName + ' X</b><i class="sk-px"></i><span class="pf-ok">' + T.eq + '</span></button>' +
@@ -476,8 +477,10 @@
             '<div class="acc-actions"><button type="button" id="acc-logout" data-icon="logout">' + tr("accLogout") + "</button></div>" +
             (SERVER ? '<button type="button" class="acc-link danger" id="acc-delete" data-icon="trash">' + tr("accDelete") + "</button>" : "") + "</details>" +
             '<nav class="pf-nav"><button type="button" id="prf-set"><i class="gl" style="--ic:var(--i-bolt)"></i>' + (fa ? "تنظیمات" : "Settings") + '</button><button type="button" id="prf-fr"><i class="gl" style="--ic:var(--i-users)"></i>' + T.fr + '</button>' +
-            '<button type="button" id="prf-home" class="home"><span class="hb"><i class="gl" style="--ic:var(--i-home)"></i></span>' + T.home + '</button><button type="button" id="prf-sk4"><i class="gl" style="--ic:var(--i-gem)"></i>' + T.skn + '</button><button type="button" id="prf-lb"><i class="gl" style="--ic:var(--i-trophy)"></i>' + T.lb + "</button></nav>";
+            '<button type="button" id="prf-home" class="home"><span class="hb"><i class="gl" style="--ic:var(--i-home)"></i></span>' + T.home + '</button><button type="button" id="prf-hist"><i class="gl" style="--ic:var(--i-clock)"></i>' + (fa ? "\u062a\u0627\u0631\u06cc\u062e\u0686\u0647" : "History") + '</button><button type="button" id="prf-lb"><i class="gl" style="--ic:var(--i-trophy)"></i>' + T.lb + "</button></nav>";
     }
+
+    window.accountRefreshProfile = function () { if (user && $("account-overlay").classList.contains("prf")) renderOverlay(); };
 
     function renderOverlay() {
         var box = $("account-overlay-box") || (overlay("account-overlay"), $("account-overlay-box"));
@@ -750,6 +753,8 @@
                 else if (b.id === "prf-lb") { close("account-overlay"); openLeaderboard(); }
                 else if (b.id === "prf-fr") { close("account-overlay"); openFriends(); }
                 else if (b.id === "prf-set") { close("account-overlay"); var so = $("settings-open"); if (so) so.click(); }
+                else if (b.id === "prf-hist") { if (window.historyOpen) window.historyOpen(); }
+                else if (b.id === "prf-more") { var pe = document.querySelector(".pf-edit"); if (pe) { pe.open = !pe.open; if (pe.open) pe.scrollIntoView({ block: "center" }); } }
                 else if (/^prf-sk/.test(b.id)) { if (window.skinsOpen) window.skinsOpen(); }
                 else if (b.id === "acc-logout") logout();
                 else if (b.id === "acc-delete") deleteAccount();

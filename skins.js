@@ -3,24 +3,31 @@
     "use strict";
     var KEY = "ttt_skins";
     var SK = [
-        { id: "neon", p: 0 }, { id: "ice", p: 10 }, { id: "fire", p: 15 },
-        { id: "violet", p: 15 }, { id: "jade", p: 20 }, { id: "rose", p: 20 }
+        { id: "neon", p: 0 }, { id: "ice", p: 30 }, { id: "fire", p: 50 },
+        { id: "violet", p: 50 }, { id: "jade", p: 75 }, { id: "rose", p: 75 }
     ];
     var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"] };
     var st = load();
 
+    function day() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     function load() {
         try {
             var o = JSON.parse(localStorage.getItem(KEY) || "null");
             if (o && typeof o.g === "number") return norm(o);
         } catch (e) {}
-        return { g: 0, o: ["neon"], e: "neon" };
+        return norm({ g: 0, o: ["neon"], e: "neon" });
     }
+    function I(v, mx) { return Math.max(0, Math.min(mx, parseInt(v, 10) || 0)); }
     function norm(o) {
         var ids = SK.map(function (s) { return s.id; });
         var own = (o.o || []).filter(function (x, i, a) { return ids.indexOf(x) >= 0 && a.indexOf(x) === i; });
         if (own.indexOf("neon") < 0) own.unshift("neon");
-        return { g: Math.max(0, Math.min(99999, parseInt(o.g, 10) || 0)), o: own, e: own.indexOf(o.e) >= 0 ? o.e : "neon" };
+        var p = o.p || [];
+        return {
+            g: I(o.g, 99999), o: own, e: own.indexOf(o.e) >= 0 ? o.e : "neon",
+            x: I(o.x, 9999999), d: /^\d{4}-\d{2}-\d{2}$/.test(o.d || "") ? o.d : "", p: [I(p[0], 99), I(p[1], 99), I(p[2], 99)], c: o.c ? 1 : 0,
+            sn: I(o.sn, 9999), sd: /^\d{4}-\d{2}-\d{2}$/.test(o.sd || "") ? o.sd : "", l: o.l ? 1 : 0, sg: o.sg ? 1 : 0
+        };
     }
     function save(push) {
         try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
@@ -36,13 +43,31 @@
         try { s = raw ? JSON.parse(raw) : null; } catch (e) {}
         if (s) {
             s = norm(s);
-            st.g = Math.max(st.g, s.g);
+            st.g = Math.max(st.g, s.g); st.x = Math.max(st.x, s.x); st.l = st.l || s.l; st.sg = st.sg || s.sg;
             s.o.forEach(function (x) { if (st.o.indexOf(x) < 0) st.o.push(x); });
             if (s.e !== "neon" && localStorage.getItem(KEY) == null) st.e = s.e;
+            if (s.d > st.d) { st.d = s.d; st.p = s.p; st.c = s.c; }
+            else if (s.d === st.d) { st.p = st.p.map(function (v, i) { return Math.max(v, s.p[i]); }); st.c = st.c || s.c; }
+            if (s.sd > st.sd) { st.sd = s.sd; st.sn = s.sn; } else if (s.sd === st.sd) st.sn = Math.max(st.sn, s.sn);
         }
+        if (!st.sg) { st.sg = 1; st.g += 2; if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf81 \u06f2 \u0627\u0644\u0645\u0627\u0633 \u0647\u062f\u06cc\u0647\u0654 \u0633\u0627\u062e\u062a \u062d\u0633\u0627\u0628" : "\ud83c\udf81 2 gems for creating your account"); }
         st = norm(st);
         save();
         refresh();
+        if (window.missionsRefresh) window.missionsRefresh();
+    };
+    function isFa() { try { return lang === "fa"; } catch (e) { return true; } }
+    // سطح ۲۵ => ۱۰ الماس (یک بار)
+    window.econLevel = function (lv) {
+        if (lv >= 25 && !st.l) {
+            st.l = 1; st.g += 10; save(); refresh();
+            if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf89 \u0628\u0647 \u0633\u0637\u062d \u06f2\u06f5 \u0631\u0633\u06cc\u062f\u06cc \u2014 \u06f1\u06f0 \u0627\u0644\u0645\u0627\u0633!" : "\ud83c\udf89 Level 25 reached: 10 gems!");
+        }
+    };
+    window.econ = {
+        get: function () { return st; },
+        save: function () { save(); refresh(); },
+        day: day
     };
 
     var ov, grid, bal, msg;
