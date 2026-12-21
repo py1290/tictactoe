@@ -15,7 +15,7 @@
     var feed = mk("div"); feed.id = "chat-feed"; feed.setAttribute("aria-live", "polite");
     document.body.appendChild(feed); document.body.appendChild(btn); document.body.appendChild(tray);
 
-    var muted = false, lastSend = 0, lastRecv = 0;
+    var muted = false, lastSend = 0, lastRecv = 0, chatTok = 5, chatT = Date.now();
     var recent = [];                       // آخرین پیام‌های دریافتی (برای مدرک گزارش)
 
     // فیلتر ساده‌ی فحش توی پیام‌های دریافتی (انگلیسی و فارسی)
@@ -104,7 +104,10 @@
 
     function doSend(m) {
         var now = Date.now();
-        if (now - lastSend < SEND_GAP) return;
+        // سطل توکن: ۵ پیام پشت‌سرهم، بعد هر ۲ ثانیه یکی
+        chatTok = Math.min(5, chatTok + (now - chatT) / 2000); chatT = now;
+        if (chatTok < 1 || now - lastSend < 400) return;
+        chatTok -= 1;
         lastSend = now;
         if (chatState() !== "ok") return;
         if (typeof onlineSend === "function") onlineSend({ t: "chat", s: m.s, q: m.q, m: m.m });

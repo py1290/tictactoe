@@ -142,6 +142,8 @@
         if (r.status === 400 && r.j && r.j.e === "badname") return { key: "accErrBadName" };
         if (r.status === 409) return { key: "accErrTaken" };
         if (r.status === 401) return { key: "accErrBad" };
+        if (r.status === 429 && r.j && r.j.e === "wait") return { key: "accErrWait", wait: r.j.s | 0 };
+        if (r.status === 401 && r.j && r.j.s) return { key: "accErrBad", wait: r.j.s | 0 };
         if (r.status === 429) return { key: "accErrRate" };
         if (r.status === 400) return { key: "accErrUser" };
         return { key: "accErrServer" };
@@ -227,7 +229,7 @@
                 break;
             case "auth-fail": logout(true); break;
             case "err": {
-                var map = { nouser: "frErrNouser", self: "frErrSelf", already: "frErrAlready", sent: "frErrSent", limit: "frErrLimit", capped: "frErrCapped" };
+                var map = { nouser: "frErrNouser", self: "frErrSelf", already: "frErrAlready", sent: "frErrSent", limit: "frErrLimit", capped: "frErrCapped", rate: "frErrRate" };
                 if (map[m.c]) toast(tr(map[m.c]));
                 break;
             }
@@ -420,7 +422,7 @@
             if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; renderOverlay(); renderCard(); if (r.j.wait) toast(tr("accPhotoWait")); }
             else if (r.j && r.j.e === "photobad") toast(tr("accPhotoBad"));
             else if (r.j && r.j.e === "photolock") toast(tr("accPhotoLock"));
-            else if (r.j && r.j.e === "photolimit") toast(tr("accPhotoLimit"));
+            else if (r.j && r.j.e === "photolimit") toast(tr("accPhotoLimit").replace("{s}", Math.ceil((r.j.wait || 30) / 60) > 1 ? Math.ceil((r.j.wait || 30) / 60) + " \u062f\u0642\u06cc\u0642\u0647" : (r.j.wait || 30) + " \u062b\u0627\u0646\u06cc\u0647"));
             else if (r.status === 429) toast(tr("accPhotoRate"));
             else toast(tr("accPhotoErr"));
         }).catch(function () { toast(tr("accPhotoErr")); });
@@ -672,6 +674,7 @@
                 errKey = ""; $("acc-err").textContent = txt;
                 return;
             }
+            if (e && e.wait) { errKey = ""; $("acc-err").textContent = tr(e.key) + " " + tr("accWait").replace("{s}", e.wait); return; }
             fail(e && e.key ? e.key : "accErrServer");
         });
     }

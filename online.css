@@ -292,3 +292,7 @@ body #online-menu .olc.olc-blue { border-color: #3b82f6; }
 body #online-menu .olc.olc-purple { border-color: #8b5cf6; }
 .olc b { font-size: clamp(14px, 4.1vw, 17px); white-space: nowrap; }
 .olc-go { margin-top: auto; white-space: nowrap; font-size: clamp(10.5px, 3vw, 12px); padding: 8px 2px; }
+
+/* فلش دکمه‌های «ادامه»: فارسی ← بعد از متن و رو به چپ؛ انگلیسی → رو به راست */
+html[lang="fa"] .olc-go { flex-direction: row-reverse; }
+html[lang="en"] .olc-go i { transform: scaleX(-1); }
