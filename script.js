@@ -84,6 +84,7 @@ const translations = {
         you: "تو",
         bot: "بات",
         moveInfo: "حرکت جابجایی: {n} از {limit}",
+        phasePlace: "فاز چیدن — مهره‌ی {n} از ۳ را روی یک خانه‌ی خالی بگذار", phaseMove: "فاز جابجایی ({n} از {limit}) — یکی از مهره‌هایت را انتخاب کن", phasePick: "حالا خانه‌ی خالی مقصد را انتخاب کن", phaseWait: "نوبت حریف است…",
         winTwo: "{p} برنده شد!",
         winYou: "تو برنده شدی!",
         winBot: "بات برنده شد!",
@@ -190,7 +191,7 @@ const translations = {
         lbPts: "امتیاز", lbWinRate: "نرخ برد", lbNext: "تا رتبه بهتر", lbYourPts: "امتیاز تو",
         lbNote: "رتبه‌بندی بعد از هر بازی آنلاین به‌روز می‌شود.",
         accPhotoUp: "عکس خودت", accPhotoDel: "حذف عکس",
-        accPhotoErr: "عکس قابل استفاده نبود", accPhotoWait: "عکس ذخیره شد؛ بعد از ۳ بازی برای بقیه نمایش داده می‌شه", accPhotoBad: "این عکس قابل قبول نیست؛ عکس دیگه‌ای انتخاب کن", accPhotoLock: "فعلاً امکان تغییر عکس نداری؛ چند روز بعد دوباره امتحان کن", accPhotoLimit: "امروز چند بار عکس عوض کردی؛ فردا دوباره امتحان کن", accPhotoRate: "چند لحظه بعد دوباره امتحان کن",
+        accPhotoErr: "عکس قابل استفاده نبود", accPhotoWait: "عکس ذخیره شد؛ بعد از ۳ بازی برای بقیه نمایش داده می‌شه", accPhotoBad: "این عکس قابل قبول نیست؛ عکس دیگه‌ای انتخاب کن", accPhotoLock: "فعلاً امکان تغییر عکس نداری؛ چند روز بعد دوباره امتحان کن", accPhotoLimit: "سقف تعویض عکس در یک روز ۲ بار است؛ فردا دوباره امتحان کن", accPhotoRate: "چند لحظه بعد دوباره امتحان کن",
         repPhoto: "عکس پروفایل",
         repWhy: "دلیل گزارش چیه؟",
         repChat: "چت یا استیکر نامناسب",
@@ -337,6 +338,7 @@ const translations = {
         you: "You",
         bot: "Bot",
         moveInfo: "Move phase: {n} of {limit}",
+        phasePlace: "Placing phase — put piece {n} of 3 on an empty cell", phaseMove: "Moving phase ({n} of {limit}) — pick one of your pieces", phasePick: "Now pick an empty cell to move to", phaseWait: "Opponent's turn…",
         winTwo: "{p} wins!",
         winYou: "You win!",
         winBot: "Bot wins!",
@@ -443,7 +445,7 @@ const translations = {
         lbPts: "Points", lbWinRate: "Win rate", lbNext: "To next rank", lbYourPts: "Your points",
         lbNote: "The ranking updates after every online game.",
         accPhotoUp: "Your photo", accPhotoDel: "Remove photo",
-        accPhotoErr: "That photo couldn't be used", accPhotoWait: "Photo saved; others will see it after 3 games", accPhotoBad: "That photo isn't allowed; pick another", accPhotoLock: "You can't change your photo for now; try again in a few days", accPhotoLimit: "Too many photo changes today; try again tomorrow", accPhotoRate: "Try again in a moment",
+        accPhotoErr: "That photo couldn't be used", accPhotoWait: "Photo saved; others will see it after 3 games", accPhotoBad: "That photo isn't allowed; pick another", accPhotoLock: "You can't change your photo for now; try again in a few days", accPhotoLimit: "You can change your photo at most 2 times a day; try again tomorrow", accPhotoRate: "Try again in a moment",
         repPhoto: "Profile photo",
         repWhy: "Why are you reporting?",
         repChat: "Inappropriate chat or stickers",
@@ -732,14 +734,18 @@ function updateTurn() {
 }
 
 // شمارنده‌ی حرکت‌های جابجایی (فقط وقتی فاز جابجایی شروع شده)
+function pdig(n) { return lang === "fa" ? String(n).replace(/\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }) : String(n); }
 function updateMoveInfo() {
-    if (counts.X === 3 && counts.O === 3) {
-        moveInfo.textContent = t("moveInfo")
-            .replace("{n}", moveTurns)
-            .replace("{limit}", MOVE_LIMIT);
-    } else {
-        moveInfo.textContent = "";
-    }
+    if (!gameMode || !gameStarted || gameOver) { moveInfo.textContent = ""; moveInfo.dataset.phase = ""; return; }
+    const moving = counts.X === 3 && counts.O === 3;
+    const mine = gameMode === "two" || currentPlayer === humanPlayer;
+    let txt;
+    if (!mine) txt = t("phaseWait");
+    else if (!moving) txt = t("phasePlace").replace("{n}", pdig(Math.min(counts[currentPlayer] + 1, 3)));
+    else if (selectedIndex !== null) txt = t("phasePick");
+    else txt = t("phaseMove").replace("{n}", pdig(Math.min(moveTurns + 1, MOVE_LIMIT))).replace("{limit}", pdig(MOVE_LIMIT));
+    moveInfo.textContent = txt;
+    moveInfo.dataset.phase = !mine ? "wait" : moving ? "move" : "place";
 }
 
 // امتیازشمار
@@ -806,9 +812,37 @@ function render(winLine) {
         if (wo && !wo.classList.contains("hidden")) wo.classList.add("hidden");
     }
 
+    drawWinLine(winLine);
+    updateMoveInfo();
+    syncModeVisibility();
+
     // آنلاین: «بازی جدید» فقط وقتی دست تموم شده و حریف هنوز وصله فعاله
     restartButton.disabled = gameMode === "online" && (!gameOver || !onlineAlive);
 }
+
+// خط برنده: یک خط درخشان روی سه خانه‌ی برنده
+function drawWinLine(winLine) {
+    const boardEl = document.getElementById("board");
+    const old = document.getElementById("win-line");
+    if (old) old.remove();
+    boardEl.classList.toggle("has-win", !!winLine);
+    if (!winLine) return;
+    const br = boardEl.getBoundingClientRect();
+    const sc = br.width / boardEl.offsetWidth || 1;           // اگه جدول مقیاس داشته باشه
+    const mid = function (btn) { const r = btn.getBoundingClientRect(); return [(r.left + r.width / 2 - br.left) / sc - boardEl.clientLeft, (r.top + r.height / 2 - br.top) / sc - boardEl.clientTop, r.width / sc]; };
+    const A = mid(buttons[winLine[0]]), B = mid(buttons[winLine[2]]);
+    const ext = A[2] * 0.3;
+    const len = Math.hypot(B[0] - A[0], B[1] - A[1]) + ext * 2;
+    const ang = Math.atan2(B[1] - A[1], B[0] - A[0]) * 180 / Math.PI;
+    const el = document.createElement("div");
+    el.id = "win-line";
+    el.style.cssText = "left:" + A[0] + "px;top:" + A[1] + "px;width:" + len + "px;transform:rotate(" + ang + "deg) translate(" + (-ext) + "px,-50%)";
+    boardEl.appendChild(el);
+}
+
+// تا وقتی حالت بازی انتخاب نشده، جدول و نوبت پنهان‌اند
+function syncModeVisibility() { document.body.classList.toggle("no-mode", !gameMode); }
+setInterval(syncModeVisibility, 250);
 
 function playWinnerAnimation() {
     winnerText.style.animation = "none";
