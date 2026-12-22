@@ -65,7 +65,7 @@
         ph = parseInt(ph, 10) || 0;
         if (SERVER && ph > 0 && nm && idx !== null) {
             var mine = user && user.pimg && String(user.name).toLowerCase() === String(nm).toLowerCase();   // عکس خودم همیشه دیده می‌شه
-            return '<span class="' + cls + ' ph"><img alt="" decoding="async" src="' + esc(mine ? user.pimg : API + "/api/photo/" + encodeURIComponent(nm) + "?v=" + ph) + '"></span>';
+            return '<span class="' + cls + ' ph"><img alt="" decoding="async"' + (mine ? "" : ' loading="lazy"') + ' src="' + esc(mine ? user.pimg : API + "/api/photo/" + encodeURIComponent(nm) + "?v=" + ph) + '"></span>';
         }
         if (idx === null) return '<span class="' + cls + ' guest"><i class="gl" style="--ic:var(--i-user)"></i></span>';
         var a = AVATARS[avatarIndex(idx)];
@@ -447,8 +447,8 @@
     }
 
     // عکس پروفایل: برش مربعی ۹۶ پیکسل، JPEG کوچک؛ سرور فقط JPEG کوچک می‌پذیره
-    function sendPhoto(d) {
-        return api("/api/photo", "POST", { d: d }).then(function (r) {
+    function sendPhoto(d, big) {
+        return api("/api/photo", "POST", big ? { d: d, c: big } : { d: d }).then(function (r) {
             if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; user.pimg = fromMe(r.j.me).pimg; renderOverlay(); renderCard(); if (r.j.wait) toast(tr("accPhotoWait")); }
             else if (r.j && r.j.e === "photobad") toast(tr("accPhotoBad"));
             else if (r.j && r.j.e === "photolock") toast(tr("accPhotoLock"));
@@ -468,7 +468,13 @@
                 cx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
                 var q = 0.8, d = "";
                 for (; q > 0.3; q -= 0.1) { d = c.toDataURL("image/jpeg", q).split(",")[1] || ""; if (d.length <= 11000) break; }
-                if (!d || d.length > 11000) toast(tr("accPhotoErr")); else sendPhoto(d);
+                // نسخه‌ی ۳۲۰ پیکسلی برای چک سرور (سرور خودش ۹۶ پیکسلی ذخیره‌شده رو از همین می‌سازه)
+                var B = 320, cb = document.createElement("canvas"); cb.width = cb.height = B;
+                var bx = cb.getContext("2d"); bx.fillStyle = "#111"; bx.fillRect(0, 0, B, B);
+                bx.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, B, B);
+                var big = "";
+                for (var q2 = 0.85; q2 > 0.3; q2 -= 0.1) { big = cb.toDataURL("image/jpeg", q2).split(",")[1] || ""; if (big.length <= 55000) break; }
+                if (!d || d.length > 11000) toast(tr("accPhotoErr")); else sendPhoto(d, big.length <= 55000 ? big : "");
             } catch (e) { toast(tr("accPhotoErr")); }
             URL.revokeObjectURL(url);
         };

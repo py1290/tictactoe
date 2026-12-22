@@ -164,3 +164,6 @@ body.light .prf .pf-lv,body.light .prf .pf-bar{border-color:#dbe4ff}
 .prf .pf-skg{direction:ltr}.prf .pf-skh{direction:rtl}
 .prf .pf-card .sk-px,.prf .pf-card .sk-po{height:62px!important}.prf .pf-card.shop>img:first-of-type{height:62px}
 .prf .pf-nav{direction:ltr}
+
+.prf .pf-card[data-skin=yalda]{--sk-x:url(img/skin_yalda_x.png);--sk-o:url(img/skin_yalda_o.png);--sk-o1:#ff3d7f;--sk-o2:#5ae6ff}
+.prf .pf-card[data-skin=xmas]{--sk-x:url(img/skin_xmas_x.png);--sk-o:url(img/skin_xmas_o.png);--sk-o1:#ef4444;--sk-o2:#22c55e}

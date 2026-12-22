@@ -4,9 +4,10 @@
     var KEY = "ttt_skins";
     var SK = [
         { id: "neon", p: 0 }, { id: "ice", p: 30 }, { id: "fire", p: 50 },
-        { id: "violet", p: 50 }, { id: "jade", p: 75 }, { id: "rose", p: 75 }
+        { id: "violet", p: 50 }, { id: "jade", p: 75 }, { id: "rose", p: 75 },
+        { id: "yalda", p: 100, fest: "yalda" }, { id: "xmas", p: 100, fest: "xmas" }
     ];
-    var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"] };
+    var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"], yalda: ["#ff3d7f", "#5ae6ff"], xmas: ["#ef4444", "#22c55e"] };
     var st = load();
 
     function day() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -95,11 +96,14 @@
         grid.innerHTML = "";
         SK.forEach(function (s) {
             var own = st.o.indexOf(s.id) >= 0, eq = st.e === s.id;
+            // اسکین‌های موقت: فقط وقتی جشنواره‌شون فعاله خرید می‌شن؛ خریده‌شده‌ها همیشه می‌مونن
+            if (s.fest && !own && !(typeof window.festLive === "function" && window.festLive().fest === s.fest)) return;
             var c = document.createElement("div");
             c.className = "sk-card" + (eq ? " on" : "");
             c.dataset.skin = s.id;
             c.innerHTML = '<div class="sk-prev"><i class="sk-px"></i><i class="sk-po"></i></div><div class="sk-n"></div><button class="sk-b"></button>';
             c.querySelector(".sk-n").textContent = name(s.id);
+            if (s.fest && !own) { var lim = document.createElement("span"); lim.className = "sk-lim"; lim.textContent = tr("skinLimited"); c.appendChild(lim); }
             var b = c.querySelector(".sk-b");
             if (eq) { b.textContent = tr("skinEquipped"); b.disabled = true; b.className = "sk-b eq"; }
             else if (own) { b.textContent = tr("skinEquip"); b.onclick = function () { st.e = s.id; save(); msg.textContent = ""; refresh(); }; }

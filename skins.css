@@ -55,3 +55,9 @@ body.light #skins-overlay .sk-b{background:#e1e9ff;color:#14204a;border-color:#9
 body.light #skins-overlay .sk-msg{color:#c0302f}
 body.light .win-gems{color:#0b86b3}
 body.light .sk-row .sk-rb{color:#0b86b3}
+
+body[data-skin=yalda]{--sk-x:url(img/skin_yalda_x.png);--sk-o:url(img/skin_yalda_o.png);--sk-o1:#ff3d7f;--sk-o2:#5ae6ff}
+#skins-overlay .sk-card[data-skin=yalda]{--sk-x:url(img/skin_yalda_x.png);--sk-o:url(img/skin_yalda_o.png);--sk-o1:#ff3d7f;--sk-o2:#5ae6ff}
+body[data-skin=xmas]{--sk-x:url(img/skin_xmas_x.png);--sk-o:url(img/skin_xmas_o.png);--sk-o1:#ef4444;--sk-o2:#22c55e}
+#skins-overlay .sk-card[data-skin=xmas]{--sk-x:url(img/skin_xmas_x.png);--sk-o:url(img/skin_xmas_o.png);--sk-o1:#ef4444;--sk-o2:#22c55e}
+#skins-overlay .sk-card .sk-lim{position:absolute;top:6px;inset-inline-end:6px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c3aed,#db2777);z-index:2}
