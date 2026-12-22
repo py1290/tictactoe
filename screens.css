@@ -104,3 +104,8 @@ body #board button.winning-cell, body.light #board button.winning-cell { z-index
     background: linear-gradient(90deg, #fff7c2, #fde047 40%, #fff7c2);
     box-shadow: 0 0 10px #fff, 0 0 22px #fde047, 0 0 46px rgba(251, 191, 36, .9); animation: winLineIn .45s ease-out both; }
 @keyframes winLineIn { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* حلقه‌ی O در پنجره‌ی باخت از کادرش بیرون نزنه (روی گوشی‌های کوتاه روی دکمه‌ها می‌افتاد) */
+.win-sym { overflow: visible; }
+.win-sym.o::before { box-sizing: border-box; width: min(150px, 100%); aspect-ratio: 1; height: auto; max-height: 100%; border-width: 22px; }
+@media (max-height: 760px) { .win-sym.o::before { width: 112px; border-width: 17px; } }

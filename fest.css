@@ -1,0 +1,28 @@
+/* تزئین جشنواره‌ها — فقط ظاهر، روی لمس اثری نداره */
+.fest-layer { position: fixed; inset: 0; z-index: 300; pointer-events: none; overflow: hidden; }
+.fest-vig { position: absolute; inset: 0; }
+body[data-fest=xmas] .fest-vig { background: radial-gradient(120% 80% at 50% 0%, rgba(34,197,94,.16), transparent 60%), radial-gradient(120% 70% at 50% 100%, rgba(239,68,68,.20), transparent 60%); box-shadow: inset 0 0 70px rgba(239,68,68,.22), inset 0 0 0 2px rgba(239,68,68,.25); }
+body[data-fest=yalda] .fest-vig { background: radial-gradient(120% 80% at 50% 100%, rgba(190,18,60,.32), transparent 62%), radial-gradient(100% 60% at 50% 0%, rgba(124,58,237,.20), transparent 60%); box-shadow: inset 0 0 80px rgba(190,18,60,.28), inset 0 0 0 2px rgba(251,113,133,.28); }
+.fest-p { position: absolute; top: -30px; width: var(--sz); height: var(--sz); opacity: .9; animation: festFall linear infinite; font-style: normal; font-size: var(--sz); line-height: 1; }
+body[data-fest=xmas] .fest-p { border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(255,255,255,.9); }
+body[data-fest=yalda] .fest-p { filter: drop-shadow(0 0 6px rgba(244,63,94,.7)); }
+@keyframes festFall { to { transform: translate3d(var(--dx), 108vh, 0) rotate(240deg); } }
+.fest-lights { position: absolute; top: 0; left: 0; right: 0; height: 22px; display: flex; justify-content: space-around; border-top: 2px solid rgba(15,23,42,.9); }
+.fest-lights b { width: 10px; height: 14px; margin-top: 2px; border-radius: 50% 50% 55% 55%; box-shadow: 0 0 10px 2px currentColor; animation: festBlink 2s ease-in-out infinite; }
+@keyframes festBlink { 50% { opacity: .35; box-shadow: 0 0 3px 0 currentColor; } }
+.fest-candles { position: absolute; bottom: 4px; left: 0; right: 0; display: flex; justify-content: space-around; font-size: 22px; opacity: .95; filter: drop-shadow(0 0 8px rgba(251,191,36,.8)); animation: festFlick 2.4s ease-in-out infinite; }
+@keyframes festFlick { 50% { transform: translateY(-3px); filter: drop-shadow(0 0 14px rgba(251,191,36,1)); } }
+.fest-banner { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); max-width: 70vw; padding: 3px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
+body[data-fest=xmas] .fest-banner { background: linear-gradient(90deg, #b91c1c, #15803d); box-shadow: 0 0 14px rgba(239,68,68,.6); }
+body[data-fest=yalda] .fest-banner { background: linear-gradient(90deg, #9f1239, #6d28d9); box-shadow: 0 0 14px rgba(244,63,94,.6); }
+body[data-fest] #opp-chip { top: 54px; }
+body[data-fest=xmas] .sk-card.on, body[data-fest=xmas] .win-score { border-color: rgba(239,68,68,.6); }
+@media (prefers-reduced-motion: reduce) { .fest-p, .fest-lights b, .fest-candles { animation: none; } }
+body.light .fest-vig { opacity: .55; }
+body.light .fest-p { filter: none; }
+body.light[data-fest=xmas] .fest-p { background: #bae6fd; box-shadow: 0 0 6px #7dd3fc; }
+
+/* تخفیف اسکین */
+.sk-b .sk-old { text-decoration: line-through; opacity: .6; margin-inline-end: 6px; font-size: .85em; }
+.sk-card .sk-off { position: absolute; top: 6px; inset-inline-start: 6px; padding: 2px 7px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 0 10px rgba(239,68,68,.6); z-index: 2; }
+#skins-overlay .sk-card{position:relative}

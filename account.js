@@ -296,7 +296,33 @@
         socialSend({ k: "peek", g: oppGid(), u: oppName() });
         oppTimer = setTimeout(function () { if (oppState.phase === "checking") { oppState.phase = "fail"; renderOpp(); } }, 4000);
     }
+    // کارت کوچک حریف بالای صفحه: اسم + عکس؛ با لمس پروفایلش (دوستی/گزارش) باز می‌شه
+    var chipP = null, chipKey = "", chipAsked = "";
+    function chipUpdate() {
+        var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive && oppName();
+        var el = $("opp-chip");
+        if (!on) { if (el) el.classList.add("hidden"); chipP = null; chipKey = ""; chipAsked = ""; return; }
+        var n = oppName(), key = n + "|" + (chipP ? chipP.ph + "|" + chipP.a : "");
+        if (!el) {
+            el = document.createElement("button"); el.type = "button"; el.id = "opp-chip";
+            el.addEventListener("click", function () { openOpp(); });
+            document.body.appendChild(el);
+        }
+        el.classList.remove("hidden");
+        if (chipKey !== key) {
+            chipKey = key;
+            var av = chipP ? avatarHTML(avatarIndex(chipP.a), false, true, n, chipP.ph) : avatarHTML(null, false, true);
+            el.innerHTML = av + '<span class="oc-n"></span>' + ico("userplus");
+            el.querySelector(".oc-n").textContent = n;
+            el.setAttribute("aria-label", tr("oppBtn") + ": " + n);
+        }
+        if (user && social.ok && chipAsked !== n && oppGid()) {
+            chipAsked = n; announce();
+            socialSend({ k: "peek", g: oppGid(), u: n });
+        }
+    }
     function onPeek(m) {
+        if (m && m.ok && m.p && String(m.u || "").toLowerCase() === oppName().toLowerCase()) { chipP = m.p; chipUpdate(); }
         if (oppState.phase !== "checking" || String(m.u || "").toLowerCase() !== oppName().toLowerCase()) return;
         clearTimeout(oppTimer);
         if (m.ok && m.p) {
@@ -376,6 +402,7 @@
     function ackNotice() { socialSend({ k: "notice-ok" }); close("notice-overlay"); }
     function oppLoop() {
         var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive;
+        chipUpdate();
         if (on) announce();
         else { announced = ""; if (isOpen("opp-overlay")) close("opp-overlay"); }
     }

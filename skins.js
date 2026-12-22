@@ -104,11 +104,14 @@
             if (eq) { b.textContent = tr("skinEquipped"); b.disabled = true; b.className = "sk-b eq"; }
             else if (own) { b.textContent = tr("skinEquip"); b.onclick = function () { st.e = s.id; save(); msg.textContent = ""; refresh(); }; }
             else {
-                b.innerHTML = '<img src="img/gem.png" alt=""> ' + s.p;
-                b.className = "sk-b buy" + (st.g < s.p ? " no" : "");
+                var pr = typeof window.festPrice === "function" ? window.festPrice(s.id, s.p) : s.p, dc = typeof window.festDiscount === "function" ? window.festDiscount(s.id) : 0;
+                b.innerHTML = '<img src="img/gem.png" alt=""> ' + (dc ? '<span class="sk-old">' + s.p + "</span>" : "") + pr;
+                if (dc) { var off = document.createElement("span"); off.className = "sk-off"; off.textContent = "-" + dc + "%"; c.appendChild(off); }
+                b.className = "sk-b buy" + (st.g < pr ? " no" : "");
                 b.onclick = function () {
-                    if (st.g < s.p) { msg.textContent = tr("skinNeed"); return; }
-                    st.g -= s.p; st.o.push(s.id); st.e = s.id; save(); msg.textContent = ""; refresh();
+                    pr = typeof window.festPrice === "function" ? window.festPrice(s.id, s.p) : s.p;
+                    if (st.g < pr) { msg.textContent = tr("skinNeed"); return; }
+                    st.g -= pr; st.o.push(s.id); st.e = s.id; save(); msg.textContent = ""; refresh();
                 };
             }
             grid.appendChild(c);
@@ -117,6 +120,7 @@
     function open() { if (!ov) mk(); msg.textContent = ""; refresh(); ov.classList.add("open"); }
     function close() { if (ov) ov.classList.remove("open"); }
     window.skinsOpen = open;
+    window.skinsRefresh = function () { if (ov && ov.classList.contains("open")) refresh(); };
 
     function init() {
         document.body.dataset.skin = st.e;
