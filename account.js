@@ -57,13 +57,16 @@
     }
     function avatarIndex(a) { a = parseInt(a, 10); return a >= 0 && a < AVATARS.length ? a : 0; }
     function fromMe(me) {
-        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0 };
+        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0, pimg: typeof me.pimg === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.pimg) ? me.pimg : "" };
     }
     window.skinsPush = function (j) { if (SERVER && user && token) api("/api/skins", "POST", { d: j }).catch(function () {}); };
     function avatarHTML(idx, big, small, nm, ph) {
         var cls = "av" + (big ? " big" : "") + (small ? " sm" : "");
         ph = parseInt(ph, 10) || 0;
-        if (SERVER && ph > 0 && nm && idx !== null) return '<span class="' + cls + ' ph"><img alt="" loading="lazy" decoding="async" src="' + esc(API + "/api/photo/" + encodeURIComponent(nm) + "?v=" + ph) + '"></span>';
+        if (SERVER && ph > 0 && nm && idx !== null) {
+            var mine = user && user.pimg && String(user.name).toLowerCase() === String(nm).toLowerCase();   // عکس خودم همیشه دیده می‌شه
+            return '<span class="' + cls + ' ph"><img alt="" decoding="async" src="' + esc(mine ? user.pimg : API + "/api/photo/" + encodeURIComponent(nm) + "?v=" + ph) + '"></span>';
+        }
         if (idx === null) return '<span class="' + cls + ' guest"><i class="gl" style="--ic:var(--i-user)"></i></span>';
         var a = AVATARS[avatarIndex(idx)];
         if (a.img) return '<span class="' + cls + ' ph"><img alt="" src="' + a.img + '"></span>';
@@ -223,7 +226,7 @@
                 clearInterval(social.ping);
                 social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
                 social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
-                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; if (typeof window.skinsSync === "function") window.skinsSync(me.sk); }
+                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; user.pimg = me.pimg; if (typeof window.skinsSync === "function") window.skinsSync(me.sk); }
                 renderCard(); renderBadge(); renderFriends();
                 if (!$("account-overlay").classList.contains("hidden")) renderOverlay();
                 break;
@@ -446,7 +449,7 @@
     // عکس پروفایل: برش مربعی ۹۶ پیکسل، JPEG کوچک؛ سرور فقط JPEG کوچک می‌پذیره
     function sendPhoto(d) {
         return api("/api/photo", "POST", { d: d }).then(function (r) {
-            if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; renderOverlay(); renderCard(); if (r.j.wait) toast(tr("accPhotoWait")); }
+            if (r.ok && r.j.me && user) { user.ph = parseInt(r.j.me.ph, 10) || 0; user.pimg = fromMe(r.j.me).pimg; renderOverlay(); renderCard(); if (r.j.wait) toast(tr("accPhotoWait")); }
             else if (r.j && r.j.e === "photobad") toast(tr("accPhotoBad"));
             else if (r.j && r.j.e === "photolock") toast(tr("accPhotoLock"));
             else if (r.j && r.j.e === "photolimit") toast(tr("accPhotoLimit").replace("{s}", Math.ceil((r.j.wait || 30) / 60) > 1 ? Math.ceil((r.j.wait || 30) / 60) + " \u062f\u0642\u06cc\u0642\u0647" : (r.j.wait || 30) + " \u062b\u0627\u0646\u06cc\u0647"));
