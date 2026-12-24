@@ -26,3 +26,7 @@ body.light[data-fest=xmas] .fest-p { background: #bae6fd; box-shadow: 0 0 6px #7
 .sk-b .sk-old { text-decoration: line-through; opacity: .6; margin-inline-end: 6px; font-size: .85em; }
 .sk-card .sk-off { position: absolute; top: 6px; inset-inline-start: 6px; padding: 2px 7px; border-radius: 99px; font-size: 12px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 0 10px rgba(239,68,68,.6); z-index: 2; }
 #skins-overlay .sk-card{position:relative}
+
+/* پیام‌های کوتاه (toast) باید روی تزئین جشنواره دیده بشن */
+#toast { z-index: 500 !important; }
+body[data-fest] #toast { top: 58px; }
