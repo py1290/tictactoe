@@ -24,6 +24,7 @@
     var DIAL_TIMEOUT = 15000;      // صبر برای وصل شدن به اتاق دوست
     var SLOT_TIMEOUT = 6000;       // صبر برای هر صف در جستجوی تصادفی
     var JOIN_CONFIRM_TIMEOUT = 8000;
+    var BOT_WAIT = 10000;          // اگه این مدت کسی وصل نشد، یه حریف خودکار جای پلیر واقعی میشینه
     var RECHECK_EVERY = 8000;
     var PING_EVERY = 4000;
     var DEAD_AFTER = 16000;        // بدون هیچ پیامی تا این مدت = ارتباط قطع شده
@@ -79,6 +80,7 @@
             pendingFail: null,
             g: null,               // شناسه‌ی بازی (برای ثبت نتیجه روی رتبه‌بندی)
             round: 0,
+            bot: false,            // حریف خودکار (بدون اتصال واقعی)
         };
     }
 
@@ -334,7 +336,7 @@
         setStatus("onlineYouAre", humanPlayer);
     }
 
-    function startOnlineGame(piece) {
+    function startOnlineGame(piece, botLevel) {
         st.phase = "playing";
         st.lastSeen = Date.now();
         st.round = 1;
@@ -357,11 +359,12 @@
 
         resetBoardState();
         updateScoreboard();
+        if (botLevel) window.onlineBotSetup(botLevel);
         startGame("X");                // دست اول همیشه X شروع می‌کنه (میزبان)
         setStatus("onlineYouAre", piece);
 
         // ضربان: هر چند ثانیه «زنده‌ام» می‌فرسته و چک می‌کنه حریف هنوز هست
-        every(function () {
+        if (!botLevel) every(function () {
             if (st.phase !== "playing") return;
             send({ t: "ping" });
             if (Date.now() - st.lastSeen > DEAD_AFTER) opponentGone("onlineLost");
@@ -376,6 +379,7 @@
 
     function requestRematch() {
         if (st.phase !== "playing" || !gameOver || !onlineAlive) return;
+        if (st.bot) { startRound(computeNextStarter() || "X"); return; }
         st.rematchMe = true;
         send({ t: "rematch" });
         if (st.rematchOpp && st.role === "host") hostGo();
@@ -571,6 +575,7 @@
             st.slot = i;
             setMsg("onlineSearching");
             if (i > 0) later(function () { recheckLower(tok, i); }, RECHECK_EVERY);
+            later(function () { if (tok === token && st.phase === "waiting" && !st.conn) startBot(tok); }, BOT_WAIT);
         });
         p.on("connection", onIncoming);
         p.on("error", function (e) {
@@ -594,6 +599,18 @@
                 fail("onlineErrServer");
             }
         }, OPEN_TIMEOUT + SLOT_TIMEOUT);
+    }
+
+    // بعد از BOT_WAIT اگه کسی وصل نشده بود، بازی با یه حریف خودکار شروع می‌شه
+    function startBot(tok) {
+        if (tok !== token || st.phase !== "waiting" || st.conn) return;
+        var old = st.peer;
+        st.peer = null;
+        try { old && old.destroy(); } catch (x) {}
+        var piece = Math.random() < 0.5 ? "X" : "O";
+        var level = Math.random() < 0.5 ? "medium" : "hard";
+        setOpp({ n: "Player" + (1000 + Math.floor(Math.random() * 9000)) });
+        startOnlineGame(piece, level);
     }
 
     // اگه صف‌های کمتر از ما خالی شدن یا کسی اونجا منتظره، بهشون سر می‌زنیم تا دو نفر همدیگه رو گم نکنن
@@ -737,6 +754,7 @@
     // منوی اصلی / خروج: به حریف خبر می‌دیم و همه‌چیز رو می‌بندیم
     window.onlineLeave = function () {
         var playing = st.phase === "playing" || st.phase === "ended";
+        if (window.onlineBotClear) window.onlineBotClear();
         if (midGame() && typeof window.accountForfeit === "function") window.accountForfeit("leave");
         if (st.conn && st.conn.open) send({ t: "bye" });
         cleanup(playing ? 400 : 0);

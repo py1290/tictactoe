@@ -300,12 +300,15 @@
         oppTimer = setTimeout(function () { if (oppState.phase === "checking") { oppState.phase = "fail"; renderOpp(); } }, 4000);
     }
     // کارت کوچک حریف بالای صفحه: اسم + عکس؛ با لمس پروفایلش (دوستی/گزارش) باز می‌شه
-    var chipP = null, chipKey = "", chipAsked = "";
+    var chipP = null, chipName = "", chipKey = "", chipAsked = "", chipTries = 0;
     function chipUpdate() {
         var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive && oppName();
         var el = $("opp-chip");
-        if (!on) { if (el) el.classList.add("hidden"); chipP = null; chipKey = ""; chipAsked = ""; return; }
-        var n = oppName(), key = n + "|" + (chipP ? chipP.ph + "|" + chipP.a : "");
+        if (!on) { if (el) el.classList.add("hidden"); chipP = null; chipName = ""; chipKey = ""; chipAsked = ""; chipTries = 0; return; }
+        var n = oppName();
+        // عکس/اطلاعات حریف قبلی هیچ‌وقت برای حریف فعلی نشون داده نمی‌شه
+        var cp = chipP && chipName.toLowerCase() === n.toLowerCase() ? chipP : null;
+        var key = n + "|" + (cp ? cp.ph + "|" + cp.a : "");
         if (!el) {
             el = document.createElement("button"); el.type = "button"; el.id = "opp-chip";
             el.addEventListener("click", function () { openOpp(); });
@@ -314,7 +317,7 @@
         el.classList.remove("hidden");
         if (chipKey !== key) {
             chipKey = key;
-            var av = chipP ? avatarHTML(avatarIndex(chipP.a), false, true, n, chipP.ph) : avatarHTML(null, false, true);
+            var av = (cp && avatarHTML(avatarIndex(cp.a), false, true, n, cp.ph)) || avatarHTML(null, false, true);
             el.innerHTML = av + '<span class="oc-n"></span>' + ico("userplus");
             el.querySelector(".oc-n").textContent = n;
             el.setAttribute("aria-label", tr("oppBtn") + ": " + n);
@@ -325,7 +328,11 @@
         }
     }
     function onPeek(m) {
-        if (m && m.ok && m.p && String(m.u || "").toLowerCase() === oppName().toLowerCase()) { chipP = m.p; chipUpdate(); }
+        var same = !!m && String(m.u || "").toLowerCase() === oppName().toLowerCase();
+        if (same && m.ok && m.p) { chipP = m.p; chipName = m.u; chipUpdate(); }
+        else if (same && !m.ok && chipTries < 6 && oppGid()) {      // شاید حریف هنوز ثبت نکرده: چند بار دیگه امتحان کن
+            chipTries++; setTimeout(function () { chipAsked = ""; chipUpdate(); }, 1500);
+        }
         if (oppState.phase !== "checking" || String(m.u || "").toLowerCase() !== oppName().toLowerCase()) return;
         clearTimeout(oppTimer);
         if (m.ok && m.p) {
@@ -686,6 +693,7 @@
     function logout(silent) {
         if (SERVER && token && !silent) api("/api/logout", "POST", {}).catch(function () {});
         disconnectSocial();
+        if (user && window.skinsLogout) window.skinsLogout();   // الماس و اسکین‌های این حساب از دستگاه پاک میشه
         user = null; token = null;
         persist(); renderAll(); renderOverlay();
     }

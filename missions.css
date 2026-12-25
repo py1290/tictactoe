@@ -72,3 +72,7 @@ body.light .mq-card.g .mq-mid b{color:#15803d}body.light .mq-card.b .mq-mid b{co
 body.light .mq-rw img{background:#0b1330;border-radius:12px;padding:3px;box-sizing:content-box}
 body.light .mq-claim{background:linear-gradient(90deg,#0e7490,#1e40af)}
 body.light .mq-claim small{color:#cffafe}
+
+/* دکمه‌های بالا (سه خط و الماس) رو هیرو که زیرشون میره نمی‌پوشونه */
+.mq-top{position:relative;z-index:3}
+.mq-hero,.mq-div{pointer-events:none}

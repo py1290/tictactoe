@@ -9,6 +9,7 @@
     ];
     var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"], yalda: ["#ff3d7f", "#5ae6ff"], xmas: ["#ef4444", "#22c55e"] };
     var st = load();
+    var synced = false;               // تا وقتی از سرور نخوندیم، چیزی به سرور نمی‌فرستیم (وگرنه الماس‌های سرور با مقدار محلی کمتر بازنویسی می‌شه)
 
     function day() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
     function load() {
@@ -33,13 +34,14 @@
     function save(push) {
         try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
         document.body.dataset.skin = st.e;
-        if (push !== false && window.skinsPush) window.skinsPush(JSON.stringify(st));
+        if (push !== false && synced && window.skinsPush) window.skinsPush(JSON.stringify(st));
     }
     function T(k) { return typeof window.t === "function" ? window.t(k) : k; }
     function tt(k) { try { return window.tr ? window.tr(k) : (window.t ? window.t(k) : k); } catch (e) { return k; } }
 
     window.skinsAward = function (n) { st.g += n; save(); refresh(); };
     window.skinsSync = function (raw) {
+        synced = true;
         var s = null;
         try { s = raw ? JSON.parse(raw) : null; } catch (e) {}
         if (s) {
@@ -64,6 +66,12 @@
             st.l = 1; st.g += 10; save(); refresh();
             if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf89 \u0628\u0647 \u0633\u0637\u062d \u06f2\u06f5 \u0631\u0633\u06cc\u062f\u06cc \u2014 \u06f1\u06f0 \u0627\u0644\u0645\u0627\u0633!" : "\ud83c\udf89 Level 25 reached: 10 gems!");
         }
+    };
+    window.skinsLogout = function () {
+        synced = false;
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        st = norm({ g: 0, o: ["neon"], e: "neon" });
+        save(false); refresh();
     };
     window.econ = {
         get: function () { return st; },

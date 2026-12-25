@@ -598,6 +598,7 @@ let lastGems = 0;                     // الماسی که از این دست گ
 let difficulty = "hard";              // "easy" | "medium" | "hard"
 let humanPlayer = "X";                // مهره‌ی انسان در حالت تک نفره
 let botPlayer = "O";                  // مهره‌ی بات
+let onlineBot = false;               // آنلاین: حریف خودکار (بی‌صدا) جای پلیر واقعی نشسته
 let botBusy = false;                  // وقتی بات داره فکر می‌کنه، کلیک انسان نادیده گرفته می‌شه
 let botTimer = null;
 let opponentName = null;              // آنلاین: اسم حریف (اگه حساب داشته باشه)
@@ -607,6 +608,9 @@ let onlineAlive = false;              // آنلاین: ارتباط با حری�
 // توابع آنلاین: online.js بعداً جایگزینشون می‌کنه. اگه اون فایل لود نشه،
 // این نسخه‌های خالی باعث می‌شن بقیه‌ی بازی بدون خطا کار کنه.
 var onlineSend = function () {};
+// online.js صداشون می‌زنه: شروع/پایان حریف خودکار
+window.onlineBotSetup = function (level) { onlineBot = true; difficulty = level; };
+window.onlineBotClear = function () { onlineBot = false; };
 var onlineLeave = function () {};
 var onlineRefresh = function () {};
 var onlineRequestRematch = function () {};
@@ -857,7 +861,7 @@ function playWinnerAnimation() {
 
 // نتیجه‌ی بازی‌های تک‌نفره و آنلاین رو برای آمار حساب می‌فرسته (دونفره‌ی محلی حساب نمیشه)
 function reportResult(kind) {
-    if (gameMode === "bot" || gameMode === "online") onGameResult(kind);
+    if (gameMode === "bot" || (gameMode === "online" && !onlineBot)) onGameResult(kind);
 }
 
 function endGame(winLine) {
@@ -867,13 +871,13 @@ function endGame(winLine) {
     winnerInfo = { type: "win", winner: winner };
     reportResult(winner === humanPlayer ? "win" : "loss");
     lastGems = 0;
-    if (winner === humanPlayer && (gameMode === "online" || gameMode === "bot")) {
+    if (winner === humanPlayer && ((gameMode === "online" && !onlineBot) || gameMode === "bot")) {
         lastGems = 1;
         if (typeof window.skinsAward === "function") window.skinsAward(lastGems);
     }
     if (gameMode === "online" || gameMode === "bot") {
         if (window.historyAdd) window.historyAdd(gameMode, winner === humanPlayer ? "win" : "loss", difficulty);
-        if (gameMode === "online" && window.missionsReport) window.missionsReport(winner === humanPlayer ? "win" : "loss");
+        if (gameMode === "online" && !onlineBot && window.missionsReport) window.missionsReport(winner === humanPlayer ? "win" : "loss");
     }
 
     render(winLine);
@@ -895,7 +899,7 @@ function endDraw() {
     scores.draw++;
     if (gameMode === "online" || gameMode === "bot") {
         if (window.historyAdd) window.historyAdd(gameMode, "draw", difficulty);
-        if (gameMode === "online" && window.missionsReport) window.missionsReport("draw");
+        if (gameMode === "online" && !onlineBot && window.missionsReport) window.missionsReport("draw");
     }
     winnerInfo = { type: "draw" };
     lastGems = 0;
@@ -933,7 +937,7 @@ function finishTurn(kind) {
     currentPlayer = other(currentPlayer);
     updateTurn();
 
-    if (gameMode === "bot" && currentPlayer === botPlayer) {
+    if ((gameMode === "bot" || onlineBot) && currentPlayer === botPlayer) {
         scheduleBotMove();
     }
 }
@@ -1174,7 +1178,7 @@ function scheduleBotMove() {
 
         botBusy = false;
         finishTurn(move.from === null ? "place" : "move");
-    }, 600);
+    }, onlineBot ? 800 + Math.random() * 900 : 600);
 }
 
 
@@ -1228,7 +1232,7 @@ function startGame(first) {
     gameStarted = true;
     updateTurn();
 
-    if (gameMode === "bot" && currentPlayer === botPlayer) {
+    if ((gameMode === "bot" || onlineBot) && currentPlayer === botPlayer) {
         scheduleBotMove();
     }
 }
