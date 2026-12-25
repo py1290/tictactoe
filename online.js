@@ -24,7 +24,15 @@
     var DIAL_TIMEOUT = 15000;      // صبر برای وصل شدن به اتاق دوست
     var SLOT_TIMEOUT = 6000;       // صبر برای هر صف در جستجوی تصادفی
     var JOIN_CONFIRM_TIMEOUT = 8000;
-    var BOT_WAIT = 10000;          // اگه این مدت کسی وصل نشد، یه حریف خودکار جای پلیر واقعی میشینه
+    var BOT_MIN = 8000, BOT_MAX = 10000;   // بین این دو مدت (تصادفی) اگه کسی وصل نشد، یه حریف خودکار میاد
+    // ۵ حریف خودکار با اسم و سطح مشخص؛ ۲ تاشون ضعیف‌ترن (متوسط) و ۳ تا سخت
+    var BOTS = [
+        { n: "Sara_k", l: "medium" },
+        { n: "Ali_99", l: "hard" },
+        { n: "Neda24", l: "medium" },
+        { n: "Reza_T", l: "hard" },
+        { n: "Mani_07", l: "hard" }
+    ];
     var RECHECK_EVERY = 8000;
     var PING_EVERY = 4000;
     var DEAD_AFTER = 16000;        // بدون هیچ پیامی تا این مدت = ارتباط قطع شده
@@ -575,7 +583,7 @@
             st.slot = i;
             setMsg("onlineSearching");
             if (i > 0) later(function () { recheckLower(tok, i); }, RECHECK_EVERY);
-            later(function () { if (tok === token && st.phase === "waiting" && !st.conn) startBot(tok); }, BOT_WAIT);
+            later(function () { if (tok === token && st.phase === "waiting" && !st.conn) startBot(tok); }, BOT_MIN + Math.floor(Math.random() * (BOT_MAX - BOT_MIN + 1)));
         });
         p.on("connection", onIncoming);
         p.on("error", function (e) {
@@ -601,16 +609,16 @@
         }, OPEN_TIMEOUT + SLOT_TIMEOUT);
     }
 
-    // بعد از BOT_WAIT اگه کسی وصل نشده بود، بازی با یه حریف خودکار شروع می‌شه
+    // بعد از چند ثانیه‌ی تصادفی اگه کسی وصل نشده بود، بازی با یه حریف خودکار شروع می‌شه
     function startBot(tok) {
         if (tok !== token || st.phase !== "waiting" || st.conn) return;
         var old = st.peer;
         st.peer = null;
         try { old && old.destroy(); } catch (x) {}
         var piece = Math.random() < 0.5 ? "X" : "O";
-        var level = Math.random() < 0.5 ? "medium" : "hard";
-        setOpp({ n: "Player" + (1000 + Math.floor(Math.random() * 9000)) });
-        startOnlineGame(piece, level);
+        var bot = BOTS[Math.floor(Math.random() * BOTS.length)];
+        setOpp({ n: bot.n });
+        startOnlineGame(piece, bot.l);
     }
 
     // اگه صف‌های کمتر از ما خالی شدن یا کسی اونجا منتظره، بهشون سر می‌زنیم تا دو نفر همدیگه رو گم نکنن
