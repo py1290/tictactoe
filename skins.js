@@ -109,7 +109,9 @@
             var c = document.createElement("div");
             c.className = "sk-card" + (eq ? " on" : "");
             c.dataset.skin = s.id;
-            c.innerHTML = '<div class="sk-prev"><i class="sk-px"></i><i class="sk-po"></i></div><div class="sk-n"></div><button class="sk-b"></button>';
+            c.innerHTML = '<div class="sk-prev"><i class="sk-px"></i><i class="sk-po"></i></div><div class="sk-n"></div>' +
+                (s.id === "xmas" ? '<div class="sk-pk"><img src="img/board_xmas.jpg" alt=""><span>' + (isFa() ? "+ تخته‌ی کریسمس" : "+ Christmas board") + "</span></div>" : "") +
+                '<button class="sk-b"></button>';
             c.querySelector(".sk-n").textContent = name(s.id);
             if (s.fest && !own) { var lim = document.createElement("span"); lim.className = "sk-lim"; lim.textContent = tr("skinLimited"); c.appendChild(lim); }
             var b = c.querySelector(".sk-b");
