@@ -57,7 +57,7 @@
     }
     function avatarIndex(a) { a = parseInt(a, 10); return a >= 0 && a < AVATARS.length ? a : 0; }
     function fromMe(me) {
-        return { name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0, pimg: typeof me.pimg === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.pimg) ? me.pimg : "" };
+        return { em: !!me.em, name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0, pimg: typeof me.pimg === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.pimg) ? me.pimg : "" };
     }
     window.skinsPush = function (j) { if (SERVER && user && token) api("/api/skins", "POST", { d: j }).catch(function () {}); };
     function avatarHTML(idx, big, small, nm, ph) {
@@ -534,7 +534,7 @@
             var avs = AVATARS.map(function (a, i) {
                 return '<button type="button" data-av="' + i + '" class="' + (i === user.avatar ? "on" : "") + '" aria-label="' + tr("accAvatar") + " " + (i + 1) + '">' + avatarHTML(i) + "</button>";
             }).join("");
-            h = profileHTML(avs);
+            h = profileHTML(avs) + (SERVER ? emailBlockHTML() : "");
         } else {
             h = '<h2 data-icon="user">' + tr("accTitle") + "</h2>" +
                 '<div class="acc-tabs"><button type="button" data-tab="login" class="' + (tab === "login" ? "on" : "") + '">' + tr("accLogin") + '</button><button type="button" data-tab="signup" class="' + (tab === "signup" ? "on" : "") + '">' + tr("accSignup") + "</button></div>" +
@@ -543,6 +543,7 @@
                 '<label class="acc-field"><span>' + tr("accPassword") + '</span><input id="acc-pass" type="password" autocomplete="' + (tab === "login" ? "current-password" : "new-password") + '" maxlength="64" placeholder="' + esc(tr("accPasswordPh")) + '"></label>' +
                 '<p class="acc-err" id="acc-err" role="alert">' + (errKey ? tr(errKey) : "") + "</p>" +
                 '<div class="acc-actions"><button type="submit" id="acc-submit" data-icon="' + (tab === "login" ? "user" : "check") + '">' + tr(tab === "login" ? "accLogin" : "accSignup") + "</button></div></form>" +
+                (SERVER && tab === "login" ? '<button type="button" class="acc-link" id="acc-forgot">' + tx("فراموشی رمز", "Forgot password") + "</button>" : "") +
                 '<button type="button" class="acc-link" id="acc-close">' + tr("accGuest") + "</button>" +
                 '<p class="acc-hint">' + tr(SERVER ? "accHintServer" : "accHintLocal") + "</p>";
         }
@@ -697,6 +698,102 @@
         user = null; token = null;
         persist(); renderAll(); renderOverlay();
     }
+
+    // ---------- ایمیل بازیابی و فراموشی رمز ----------
+    var FA = !(typeof lang !== "undefined" && lang === "en");
+    function tx(fa, en) { return FA ? fa : en; }
+    var RE_MAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/i;
+    function emailBlockHTML() {
+        var has = !!(user && user.em);
+        return '<div class="acc-mail"><h3>' + tx("ایمیل بازیابی", "Recovery email") + "</h3>" +
+            (has ? '<p class="acc-hint">' + tx("ایمیل بازیابی ثبت شده. با خالی کردن و ذخیره حذف میشه.", "A recovery email is set. Clear and save to remove it.") + "</p>"
+                 : '<p class="acc-hint acc-warn">' + tx("ایمیل بازیابی ثبت نکردی. اگه رمزت رو فراموش کنی، راهی برای برگشتن نداری. ثبتش کن (اختیاریه).", "No recovery email yet. If you forget your password you have no way back. Add one (optional).") + "</p>") +
+            '<label class="acc-field"><span>' + tx("ایمیل", "Email") + '</span><input id="acc-mail" type="email" autocomplete="email" maxlength="254" dir="ltr"></label>' +
+            '<div class="acc-actions"><button type="button" id="acc-mail-save">' + tx("ذخیره", "Save") + "</button></div>" +
+            '<div id="acc-mail-verify" class="hide"><label class="acc-field"><span>' + tx("کد تأیید (۶ رقمی)", "Verification code (6 digits)") + '</span><input id="acc-mail-code" type="text" inputmode="numeric" maxlength="6" dir="ltr"></label>' +
+            '<div class="acc-actions"><button type="button" id="acc-mail-verify-btn">' + tx("تأیید", "Verify") + "</button></div></div>" +
+            '<p class="acc-err" id="acc-mail-err" role="alert"></p></div>';
+    }
+    function saveEmail() {
+        var v = ($("acc-mail").value || "").trim().toLowerCase(), err = $("acc-mail-err");
+        if (v && !RE_MAIL.test(v)) { err.textContent = tx("ایمیل معتبر نیست", "Invalid email"); return; }
+        err.textContent = "";
+        api("/api/email", "POST", { e: v }).then(function (r) {
+            if (r.ok && !v) { toast(tx("ایمیل حذف شد", "Email removed")); renderOverlay(); return; }
+            if (r.ok && r.j.sent) { $("acc-mail-verify").classList.remove("hide"); err.textContent = tx("کد به ایمیلت فرستاده شد.", "A code was sent to your email."); return; }
+            if (r.ok) { err.textContent = tx("ارسال ایمیل فعلاً در دسترس نیست.", "Email is unavailable right now."); return; }
+            err.textContent = r.status === 429 ? tx("تعداد تلاش زیاد بود", "Too many attempts") : r.status === 503 ? tx("ارسال ایمیل فعلاً در دسترس نیست.", "Email is unavailable right now.") : tx("ذخیره نشد", "Not saved");
+        }, function () { err.textContent = tx("اتصال برقرار نشد", "Network error"); });
+    }
+    function verifyEmail() {
+        var code = ($("acc-mail-code").value || "").trim(), err = $("acc-mail-err");
+        if (!/^\d{6}$/.test(code)) { err.textContent = tx("کد باید ۶ رقم باشه", "Code must be 6 digits"); return; }
+        api("/api/email/verify", "POST", { c: code }).then(function (r) {
+            if (r.ok) { toast(tx("ایمیل تأیید شد", "Email verified")); renderOverlay(); return; }
+            err.textContent = tx("کد اشتباه یا منقضی شده.", "Wrong or expired code.");
+        }, function () { err.textContent = tx("اتصال برقرار نشد", "Network error"); });
+    }
+    var rc = { name: "" };
+    function rcErr(msg) { var n = $("rc-err"); if (n) n.textContent = msg; }
+    function openRecover() {
+        var el = $("recover-overlay");
+        if (!el) {
+            el = document.createElement("div"); el.id = "recover-overlay";
+            el.style.cssText = "position:fixed;inset:0;z-index:600;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px";
+            el.innerHTML = '<div style="background:#0c1228;color:#fff;border:1px solid rgba(147,197,253,.4);border-radius:16px;padding:18px;max-width:360px;width:100%">' +
+                '<h2 style="margin:0 0 8px;font-size:18px">' + tx("بازیابی رمز", "Reset password") + '</h2><div id="rc-body"></div>' +
+                '<button type="button" class="acc-link" id="rc-close" style="margin-top:10px">' + tx("بستن", "Close") + "</button></div>";
+            document.body.appendChild(el);
+            el.addEventListener("click", function (e) { if (e.target === el || e.target.id === "rc-close") el.style.display = "none"; });
+        }
+        el.style.display = "flex";
+        rcStep1();
+    }
+    function rcStep1() {
+        $("rc-body").innerHTML = '<p class="acc-hint">' + tx("نام کاربری‌ات رو بنویس. اگه ایمیل بازیابی داشته باشی، کد اونجا میره.", "Enter your username. If you have a recovery email, the code is sent there.") + "</p>" +
+            '<label class="acc-field"><span>' + tx("نام کاربری", "Username") + '</span><input id="rc-user" type="text" maxlength="16" autocapitalize="none" spellcheck="false"></label>' +
+            '<div class="acc-actions"><button type="button" id="rc-send">' + tx("ارسال کد", "Send code") + '</button></div><p class="acc-err" id="rc-err" role="alert"></p>';
+        $("rc-send").onclick = rcSend;
+    }
+    function rcSend() {
+        var name = ($("rc-user").value || "").trim();
+        if (!NAME_RE.test(name)) return rcErr(tr("accErrUser"));
+        rc.name = name;
+        $("rc-send").disabled = true;
+        api("/api/recover/request", "POST", { u: name }).then(function (r) {
+            $("rc-send").disabled = false;
+            if (r.status === 429) return rcErr(tx("درخواست زیاد بود. ۱۵ دقیقه بعد دوباره امتحان کن.", "Too many requests. Try again in 15 minutes."));
+            if (r.status === 503) return rcErr(tx("ارسال ایمیل فعلاً در دسترس نیست.", "Email is unavailable right now."));
+            if (!r.ok) return rcErr(tx("خطا، دوباره امتحان کن.", "Error, try again."));
+            rcStep2();
+        }, function () { $("rc-send").disabled = false; rcErr(tx("اتصال برقرار نشد", "Network error")); });
+    }
+    function rcStep2() {
+        $("rc-body").innerHTML = '<p class="acc-hint">' + tx("اگه حساب و ایمیلت درست باشن، کد فرستاده شد (۱۵ دقیقه معتبره).", "If the account and email are correct, a code was sent (valid for 15 minutes).") + "</p>" +
+            '<label class="acc-field"><span>' + tx("کد ۶ رقمی", "6-digit code") + '</span><input id="rc-code" type="text" inputmode="numeric" maxlength="6" dir="ltr"></label>' +
+            '<label class="acc-field"><span>' + tx("رمز جدید", "New password") + '</span><input id="rc-pass" type="password" maxlength="64" autocomplete="new-password"></label>' +
+            '<div class="acc-actions"><button type="button" id="rc-go">' + tx("تغییر رمز", "Change password") + '</button></div><p class="acc-err" id="rc-err" role="alert"></p>';
+        $("rc-go").onclick = rcConfirm;
+    }
+    function rcConfirm() {
+        var code = ($("rc-code").value || "").trim(), pass = $("rc-pass").value || "";
+        if (!/^\d{6}$/.test(code)) return rcErr(tx("کد باید ۶ رقم باشه", "Code must be 6 digits"));
+        if (pass.length < 6) return rcErr(tr("accErrPass"));
+        $("rc-go").disabled = true;
+        passKey(rc.name, pass).then(function (k) { return api("/api/recover/confirm", "POST", { u: rc.name, c: code, k: k }); }).then(function (r) {
+            $("rc-go").disabled = false;
+            if (r.ok) { $("rc-body").innerHTML = "<p>" + tx("رمزت عوض شد. حالا با رمز جدید وارد شو.", "Password changed. Log in with the new one.") + "</p>"; return; }
+            if (r.status === 429) return rcErr(tx("تلاش زیاد بود. بعداً امتحان کن.", "Too many attempts. Try later."));
+            rcErr(tx("کد اشتباه یا منقضی شده.", "Wrong or expired code."));
+        }, function () { $("rc-go").disabled = false; rcErr(tx("خطا در ارتباط", "Connection error")); });
+    }
+    document.addEventListener("click", function (e) {
+        var t = e.target;
+        if (!t || !t.id) return;
+        if (t.id === "acc-forgot") openRecover();
+        else if (t.id === "acc-mail-save") saveEmail();
+        else if (t.id === "acc-mail-verify-btn") verifyEmail();
+    });
 
     function submit() {
         if (busy) return;
