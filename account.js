@@ -558,10 +558,13 @@
         open("lb-overlay", function () {
             $("lb-overlay-box").innerHTML = '<div class="lbx"><button type="button" class="lbx-back" data-close="lb-overlay" aria-label="' + tr("accClose") + '"><i class="gl" style="--ic:var(--i-chevron)"></i></button><div class="lbx-head">' + (isFa() ? '<img class="lbx-hero" alt="' + esc(tr("lbHead")) + '" src="img/lb-head.png">' : '<i class="gl lbx-cup" style="--ic:var(--i-trophy)"></i><h2 class="lbx-title">' + tr("lbHead") + '</h2><div class="lbx-sub">' + tr("lbGame") + "</div>") + '</div><div class="lbx-chip" id="lbx-chip"></div><div id="lb-list" class="lb-list"><p class="acc-hint">' + tr("lbLoading") + '</p></div></div>';
         });
-        api("/api/leaderboard").then(function (r) {
+        // اگه سرور نیست یا نت قطعه، پیام درست نشون داده می‌شه (نه «هیچ کس تو جدول نیست»)
+        var lbFail = function (key) { var el = $("lb-list"); if (el) el.innerHTML = '<p class="acc-err">' + tr(key) + "</p>"; };
+        var lbKey = function () { return navigator.onLine === false ? "lbOffline" : "lbError"; };
+        (SERVER ? api("/api/leaderboard") : Promise.reject({ key: "lbNeedServer" })).then(function (r) {
             var el = $("lb-list");
             if (!el) return;
-            if (!r.ok) { el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; return; }
+            if (!r.ok || !r.j || !Array.isArray(r.j.top)) return lbFail(lbKey());   // جواب خراب یا صفحه‌ی آفلاین کش‌شده
             var top = r.j.top || [];
             var chip = $("lbx-chip");
             if (chip && user && r.j.me) { chip.innerHTML = ico("flame") + "<span>" + tr("lbYourPts") + ": <b>" + fnum(r.j.me.r) + "</b></span>"; chip.classList.add("on"); }
@@ -580,7 +583,7 @@
             else if (user) foot = '<p class="lb-me">' + tr("lbNoGames") + "</p>";
             else foot = '<p class="lb-me">' + tr("lbGuestHint") + '</p><div class="acc-actions"><button type="button" class="ok" data-signup="1">' + tr("nudgeCta") + "</button></div>";
             el.innerHTML = (rows || '<p class="acc-hint">' + tr("lbEmpty") + "</p>") + foot + '<p class="lbx-note">' + tr("lbNote") + "</p>";
-        }).catch(function () { var el = $("lb-list"); if (el) el.innerHTML = '<p class="acc-err">' + tr("lbError") + "</p>"; });
+        }).catch(function (e) { lbFail(e && e.key === "lbNeedServer" ? "lbNeedServer" : lbKey()); });
     }
 
     // --- دوستان ---
