@@ -308,6 +308,22 @@
     }
     // کارت کوچک حریف بالای صفحه: اسم + عکس؛ با لمس پروفایلش (دوستی/گزارش) باز می‌شه
     var chipP = null, chipName = "", chipKey = "", chipAsked = "", chipTries = 0;
+    var sbMySide = null;
+    function oppAvHTML() {
+        if (typeof window.onlineOppBot === "function" && window.onlineOppBot()) return avatarHTML(window.onlineOppAvatar(), false, true);
+        var n = oppName(), cp = chipP && chipName.toLowerCase() === n.toLowerCase() ? chipP : null;
+        return cp ? avatarHTML(avatarIndex(cp.a), false, true, n, cp.ph) : avatarHTML(null, false, true);
+    }
+    function renderSb() {
+        var ax = $("av-x"), ao = $("av-o");
+        if (!ax || !ao) return;
+        var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && sbMySide;
+        if (!on) { ax.innerHTML = ""; ao.innerHTML = ""; return; }
+        var mine = user ? avatarHTML(user.avatar, false, true, user.name, user.ph) : avatarHTML(null, false, true);
+        var my = sbMySide === "X" ? ax : ao, their = sbMySide === "X" ? ao : ax;
+        my.innerHTML = mine; their.innerHTML = oppAvHTML();
+    }
+    window.renderSbAv = function (side) { sbMySide = side || null; renderSb(); };
     function chipUpdate() {
         var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive && oppName();
         var el = $("opp-chip");
@@ -324,11 +340,12 @@
         el.classList.remove("hidden");
         if (chipKey !== key) {
             chipKey = key;
-            var av = (cp && avatarHTML(avatarIndex(cp.a), false, true, n, cp.ph)) || avatarHTML(null, false, true);
+            var av = oppAvHTML();
             el.innerHTML = av + '<span class="oc-n"></span>' + ico("userplus");
             el.querySelector(".oc-n").textContent = n;
             el.setAttribute("aria-label", tr("oppBtn") + ": " + n);
         }
+        renderSb();
         if (user && social.ok && chipAsked !== n && oppGid()) {
             chipAsked = n; announce();
             socialSend({ k: "peek", g: oppGid(), u: n });

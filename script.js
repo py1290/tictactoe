@@ -770,6 +770,7 @@ function updateScoreboard() {
     scoreXEl.textContent = scores.X;
     scoreOEl.textContent = scores.O;
     scoreDrawEl.textContent = scores.draw;
+    if (typeof window.renderSbAv === "function") window.renderSbAv(gameMode === "online" ? humanPlayer : null);
 }
 
 // پیام برنده / مساوی (از روی winnerInfo ساخته می‌شه تا با عوض شدن زبان هم درست بمونه)

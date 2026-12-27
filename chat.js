@@ -16,6 +16,7 @@
     document.body.appendChild(feed); document.body.appendChild(btn); document.body.appendChild(tray);
 
     var muted = false, lastSend = 0, lastRecv = 0, chatTok = 5, chatT = Date.now();
+    var hist = [], histBox = null;          // تاریخچه‌ی کامل چت همین بازی (فقط برای خودت)
     var recent = [];                       // آخرین پیام‌های دریافتی (برای مدرک گزارش)
 
     // فیلتر ساده‌ی فحش توی پیام‌های دریافتی (انگلیسی و فارسی)
@@ -54,6 +55,23 @@
         if (own) lines.push(String(text).slice(0, 200));
         window.chatFlag(who || "", lines);
     }
+    function histRender() {
+        if (!histBox) return;
+        histBox.innerHTML = "";
+        hist.forEach(function (h) {
+            var r = mk("div", "ch-row" + (h.mine ? " mine" : ""));
+            var w = mk("span", "ch-who"); w.textContent = h.who;
+            r.appendChild(w); r.appendChild(h.node.cloneNode(true));
+            histBox.appendChild(r);
+        });
+        histBox.scrollTop = histBox.scrollHeight;
+    }
+    function histPush(who, content, mine) {
+        if (!content || !content.cloneNode) return;
+        hist.push({ who: who, mine: !!mine, node: content.cloneNode(true) });
+        if (hist.length > 200) hist.shift();
+        histRender();
+    }
     window.chatRecent = function () { return recent.slice(); };
     window.chatSetMuted = function (v) { muted = !!v; if (muted) feed.innerHTML = ""; build(); };
 
@@ -87,7 +105,9 @@
         var send = mk("button", "ct-send"); send.type = "submit"; send.setAttribute("data-icon", "send"); send.setAttribute("aria-label", tr("chatSend"));
         row.appendChild(inp); row.appendChild(send);
 
-        tray.appendChild(top); tray.appendChild(grid); tray.appendChild(quick); tray.appendChild(row);
+        histBox = mk("div"); histBox.id = "chat-hist";
+        tray.appendChild(top); tray.appendChild(histBox); tray.appendChild(grid); tray.appendChild(quick); tray.appendChild(row);
+        histRender();
         btn.title = tr("chatBtn"); btn.setAttribute("aria-label", tr("chatBtn"));
     }
 
@@ -96,6 +116,7 @@
         var n = mk("span", "cb-who"); n.textContent = who;
         if (!mine) { n.setAttribute("role", "button"); n.tabIndex = 0; n.addEventListener("click", openProfile); }
         b.appendChild(n); b.appendChild(content);
+        histPush(who, content, mine);
         feed.appendChild(b);
         while (feed.children.length > 3) feed.removeChild(feed.firstChild);
         setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, SHOW_MS);
@@ -175,7 +196,7 @@
         if (on === wasOn) return;
         wasOn = on;
         btn.classList.toggle("hidden", !on);
-        if (!on) { tray.classList.add("hidden"); feed.innerHTML = ""; recent = []; }
+        if (!on) { tray.classList.add("hidden"); feed.innerHTML = ""; recent = []; hist = []; histRender(); }
     }, 300);
 
     var prev = window.onlineRefresh;

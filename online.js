@@ -27,11 +27,11 @@
     var BOT_MIN = 8000, BOT_MAX = 10000;   // بین این دو مدت (تصادفی) اگه کسی وصل نشد، یه حریف خودکار میاد
     // ۵ حریف خودکار با اسم و سطح مشخص؛ ۲ تاشون ضعیف‌ترن (متوسط) و ۳ تا سخت
     var BOTS = [
-        { n: "Sara_k", l: "medium" },
-        { n: "Ali_99", l: "hard" },
-        { n: "Neda24", l: "medium" },
-        { n: "Reza_T", l: "hard" },
-        { n: "Mani_07", l: "hard" }
+        { n: "Sara_k", l: "medium", a: 3 },
+        { n: "Ali_99", l: "hard", a: 9 },
+        { n: "Neda24", l: "medium", a: 12 },
+        { n: "Reza_T", l: "hard", a: 5 },
+        { n: "Mani_07", l: "hard", a: 14 }
     ];
     var RECHECK_EVERY = 8000;
     var PING_EVERY = 4000;
@@ -240,7 +240,11 @@
     function myProfile() {
         try { return typeof window.accountPublic === "function" ? window.accountPublic() : null; } catch (e) { return null; }
     }
+    var oppIsBot = false, oppBotAv = null;
+    window.onlineOppBot = function () { return oppIsBot; };
+    window.onlineOppAvatar = function () { return oppBotAv; };
     function setOpp(p) {
+        oppIsBot = !!(p && p.bot); oppBotAv = oppIsBot && typeof p.a === "number" ? p.a : null;
         opponentName = (p && typeof p.n === "string" && /^[A-Za-z0-9_]{3,16}$/.test(p.n)) ? p.n : null;
     }
 
@@ -617,7 +621,7 @@
         try { old && old.destroy(); } catch (x) {}
         var piece = Math.random() < 0.5 ? "X" : "O";
         var bot = BOTS[Math.floor(Math.random() * BOTS.length)];
-        setOpp({ n: bot.n });
+        setOpp({ n: bot.n, bot: true, a: bot.a });
         startOnlineGame(piece, bot.l);
     }
 
