@@ -53,7 +53,7 @@
             else if (s.d === st.d) { st.p = st.p.map(function (v, i) { return Math.max(v, s.p[i]); }); st.c = st.c || s.c; }
             if (s.sd > st.sd) { st.sd = s.sd; st.sn = s.sn; } else if (s.sd === st.sd) st.sn = Math.max(st.sn, s.sn);
         }
-        if (!st.sg) { st.sg = 1; st.g += 2; if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf81 \u06f2 \u0627\u0644\u0645\u0627\u0633 \u0647\u062f\u06cc\u0647\u0654 \u0633\u0627\u062e\u062a \u062d\u0633\u0627\u0628" : "\ud83c\udf81 2 gems for creating your account"); }
+        if (!s && !st.sg) { st.sg = 1; st.g += 2; if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf81 \u06f2 \u0627\u0644\u0645\u0627\u0633 \u0647\u062f\u06cc\u0647\u0654 \u0633\u0627\u062e\u062a \u062d\u0633\u0627\u0628" : "\ud83c\udf81 2 gems for creating your account"); }
         st = norm(st);
         save();
         refresh();
@@ -67,6 +67,7 @@
             if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf89 \u0628\u0647 \u0633\u0637\u062d \u06f2\u06f5 \u0631\u0633\u06cc\u062f\u06cc \u2014 \u06f1\u06f0 \u0627\u0644\u0645\u0627\u0633!" : "\ud83c\udf89 Level 25 reached: 10 gems!");
         }
     };
+    window.skinsSnapshot = function () { return JSON.stringify(st); };
     window.skinsLogout = function () {
         synced = false;
         try { localStorage.removeItem(KEY); } catch (e) {}

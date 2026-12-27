@@ -59,6 +59,10 @@
     function fromMe(me) {
         return { em: !!me.em, name: String(me.name), avatar: avatarIndex(me.avatar), stats: cleanStats({ w: me.w, l: me.l, d: me.d }), rating: parseInt(me.rating, 10) || 1000, ph: parseInt(me.ph, 10) || 0, pimg: typeof me.pimg === "string" && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(me.pimg) ? me.pimg : "" };
     }
+    window.chatFlag = function (who, lines) {            // گزارش چت مشکوک برای ادمین (فقط وقتی لاگین هستی)
+        if (!SERVER || !user || !token) return;
+        api("/api/chat/flag", "POST", { t: who || "", l: lines || [] }).catch(function () {});
+    };
     window.skinsPush = function (j) { if (SERVER && user && token) api("/api/skins", "POST", { d: j }).catch(function () {}); };
     function avatarHTML(idx, big, small, nm, ph) {
         var cls = "av" + (big ? " big" : "") + (small ? " sm" : "");
@@ -237,6 +241,9 @@
                 break;
             }
             case "invite": onInvite(m); break;
+            case "friend-on":
+                if (user && window.accountToast) window.accountToast("🟢 " + m.u + (FA ? " آنلاین شد" : " is online"));
+                break;
             case "notice": if (typeof m.text === "string" && m.text) showNotice(m.text.slice(0, 200)); break;
             case "peek": onPeek(m); break;
             case "invite-fail": toast(tr("frInviteOffline").replace("{p}", m.u || "")); break;
@@ -606,7 +613,7 @@
         }
         h += '<div class="acc-label">' + tr("frList") + "</div>";
         h += S.friends.length ? S.friends.map(function (x) {
-            return '<div class="fr-row">' + avatarHTML(x.a, false, true, x.u, x.ph) + '<span class="nm">' + esc(x.u) + '<small class="' + (x.on ? "on" : "") + '"><i class="dot"></i>' + tr(x.on ? "frOnline" : "frOffline") + " · " + x.r + "</small></span>" +
+            return '<div class="fr-row">' + avatarHTML(x.a, false, true, x.u, x.ph) + '<span class="nm">' + esc(x.u) + '<small class="' + (x.on ? "on" : "") + '"><i class="dot"></i>' + tr(x.on ? "frOnline" : "frOffline") + (!x.on && x.s ? " · " + (FA ? "آخرین حضور " : "last seen ") + new Date(x.s).toLocaleString(FA ? "fa-IR" : "en-US") : "") + " · " + x.r + "</small></span>" +
                 (x.on ? '<button type="button" class="ok" data-invite="' + esc(x.u) + '" data-icon="swords">' + tr("frInvite") + "</button>" : "") +
                 '<button type="button" class="ic-btn" data-fa="friend-remove" data-u="' + esc(x.u) + '" aria-label="' + esc(tr("frRemove")) + '" data-icon="close"></button></div>';
         }).join("") : '<p class="acc-hint">' + tr("frEmpty") + "</p>";
@@ -695,7 +702,12 @@
         if (SERVER) connectSocial();
     }
     function logout(silent) {
-        if (SERVER && token && !silent) api("/api/logout", "POST", {}).catch(function () {});
+        var tk = token;
+        // آخرین الماس‌ها قبل از پاک شدن محلی به سرور می‌رسه؛ بعدش خروج از نشست
+        var flush = (SERVER && tk && user && !silent && window.skinsSnapshot) ? api("/api/skins", "POST", { d: window.skinsSnapshot() }).catch(function () {}) : null;
+        if (SERVER && tk && !silent) (flush || Promise.resolve()).then(function () {
+            fetch(API + "/api/logout", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: "{}" }).catch(function () {});
+        });
         disconnectSocial();
         if (user && window.skinsLogout) window.skinsLogout();   // الماس و اسکین‌های این حساب از دستگاه پاک میشه
         user = null; token = null;

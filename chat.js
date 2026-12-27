@@ -42,6 +42,18 @@
         recent.push(line);
         if (recent.length > 6) recent.shift();
     }
+    // گزارش به ادمین: فقط وقتی پیام شماره/لینک/حرف سیاسی داره، چند خط آخر چت فرستاده میشه
+    var FLAG_POL = /سیاست|سیاسی|انتخابات|رای دادن|رأی|جمهوری|حکومت|رژیم|تحریم|اعتراض|خامنه|پهلوی|ترامپ|نتانیاهو|جنگ|دولت|\b(politic\w*|election|vote|government|regime|sanction\w*|trump|putin|biden|war)\b/i;
+    var FLAG_LINK = /(https?:\/\/|www\.|t\.me\/|\b[\w-]+\.(com|ir|net|org|io|me|xyz|info|link)\b)/i;
+    function maybeFlag(text, who, own) {
+        var s = String(text).replace(/[۰-۹]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1776); })
+                            .replace(/[٠-٩]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 1632); });
+        var hit = /\d{7,}/.test(s.replace(/[\s\-().+]/g, "")) || FLAG_LINK.test(s) || FLAG_POL.test(s);
+        if (!hit || typeof window.chatFlag !== "function") return;
+        var lines = recent.slice(-6);
+        if (own) lines.push(String(text).slice(0, 200));
+        window.chatFlag(who || "", lines);
+    }
     window.chatRecent = function () { return recent.slice(); };
     window.chatSetMuted = function (v) { muted = !!v; if (muted) feed.innerHTML = ""; build(); };
 
@@ -111,6 +123,7 @@
         lastSend = now;
         if (chatState() !== "ok") return;
         if (typeof onlineSend === "function") onlineSend({ t: "chat", s: m.s, q: m.q, m: m.m });
+        if (typeof m.m === "string") maybeFlag(m.m, "", true);
         var c = contentFor(m);
         if (c && chatState() === "ok") bubble(tr("youSuffix").replace(/[()\s]/g, "") || "You", c, true);
     }
@@ -119,6 +132,7 @@
         if (!d || typeof d !== "object") return;
         if (chatState() !== "ok") return;      // مهمان نه می‌فرسته نه می‌گیره
         logRecent(d);
+        if (typeof d.m === "string") maybeFlag(d.m, whoName(), false);
         if (muted) return;
         var now = Date.now();
         if (now - lastRecv < RECV_GAP) return;
