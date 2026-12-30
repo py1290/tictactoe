@@ -249,3 +249,5 @@ body.light #opp-chip { background: rgba(255,255,255,.95); color: #1d2638; border
 .sb-av { display: inline-flex; vertical-align: middle; margin-inline-end: 6px; }
 .sb-av:empty { display: none; }
 .sb-av .av.sm { width: 24px; height: 24px; font-size: 13px; }
+
+.sb-av { cursor: pointer; }

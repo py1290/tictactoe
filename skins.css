@@ -89,3 +89,19 @@ body[data-skin=xmas] #board button.o-piece:hover { background-color: rgba(6, 10,
 /* پک کریسمس: نشون دادن تخته‌ی همراه */
 .sk-pk{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;font-size:11px;font-weight:700;color:#fde68a}
 .sk-pk img{width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid rgba(253,230,138,.5)}
+
+/* ===== اسکین برق (فیروزه‌ای نئون) ===== */
+body[data-skin=barq]{--sk-x:none;--sk-o:none;--sk-o1:#00e5ff;--sk-o2:#00b8d4;--barq-cyan:#00e5ff;--barq-cyan-dim:#00b8d4;--barq-glow:rgba(0,229,255,.55);--barq-glow-strong:rgba(0,229,255,.9);--barq-cell:rgba(8,20,40,.85)}
+body[data-skin=barq] #board{background:#050b14!important;border:2px solid var(--barq-cyan)!important;border-radius:16px!important;box-shadow:0 0 12px var(--barq-glow),0 0 28px rgba(0,229,255,.25),inset 0 0 24px rgba(0,229,255,.08)!important}
+body[data-skin=barq] #board button{background:var(--barq-cell)!important;border:1px solid rgba(0,229,255,.25)!important;border-radius:12px!important;box-shadow:inset 0 0 10px rgba(0,229,255,.06)!important;cursor:pointer}
+body[data-skin=barq] #board button:hover:not(:disabled){background:rgba(0,229,255,.08)!important;box-shadow:inset 0 0 14px rgba(0,229,255,.15)!important}
+body[data-skin=barq] #board button.x-piece,
+body[data-skin=barq] #board button.o-piece{position:relative}
+body[data-skin=barq] #board button.x-piece::before,
+body[data-skin=barq] #board button.o-piece::before{position:absolute;inset:0;display:grid;place-items:center;line-height:1;font-weight:800;pointer-events:none}
+body[data-skin=barq] #board button.x-piece::before{content:"\2715";font-size:clamp(2rem,8vw,3.2rem);color:var(--barq-cyan);text-shadow:0 0 6px var(--barq-glow-strong),0 0 14px var(--barq-glow),0 0 28px rgba(0,229,255,.4)}
+body[data-skin=barq] #board button.o-piece::before{content:"\25CB";font-size:clamp(2.2rem,9vw,3.5rem);font-weight:700;color:var(--barq-cyan-dim);text-shadow:0 0 6px var(--barq-glow-strong),0 0 14px var(--barq-glow),0 0 28px rgba(0,229,255,.35)}
+body[data-skin=barq] #board button.win{box-shadow:inset 0 0 16px var(--barq-glow),0 0 12px var(--barq-glow)!important;border-color:var(--barq-cyan)!important}
+body[data-skin=barq] #board button.win::before{animation:barq-pulse .9s ease-in-out infinite alternate}
+@keyframes barq-pulse{from{filter:brightness(1)}to{filter:brightness(1.35)}}
+#skins-overlay .sk-card[data-skin=barq]{--sk-x:none;--sk-o:none;--sk-o1:#00e5ff;--sk-o2:#00b8d4}

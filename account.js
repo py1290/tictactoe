@@ -11,6 +11,7 @@
     var RELAY = String(window.TTT_RELAY_URL || (window.TTT_CONFIG && window.TTT_CONFIG.relay) || "").replace(/\/+$/, "");
     var API = RELAY.replace(/^wss:/, "https:").replace(/^ws:/, "http:");
     var SERVER = !!RELAY;
+    if (SERVER) fetch(API + "/api/prices").then(function (r) { return r.json(); }).then(function (j) { if (j && j.p && window.skinsSetPrices) window.skinsSetPrices(j.p); }).catch(function () {});
 
     var AVATARS = [
         { i: "bolt",   c: ["#38bdf8", "#6366f1"] },
@@ -322,7 +323,15 @@
         var mine = user ? avatarHTML(user.avatar, false, true, user.name, user.ph) : avatarHTML(null, false, true);
         var my = sbMySide === "X" ? ax : ao, their = sbMySide === "X" ? ao : ax;
         my.innerHTML = mine; their.innerHTML = oppAvHTML();
+        their.onclick = function () { openOpp(); };
+        my.onclick = null;
     }
+    window.botResult = function (kind) {                  // بعد از بازی با بات، نتیجه برای امتیاز بات و خودت ثبت میشه
+        if (!SERVER || !user || !token) return;
+        var b = oppName();
+        if (!b) return;
+        api("/api/bot-result", "POST", { b: b, r: kind }).catch(function () {});
+    };
     window.renderSbAv = function (side) { sbMySide = side || null; renderSb(); };
     function chipUpdate() {
         var on = SERVER && typeof gameMode !== "undefined" && gameMode === "online" && typeof onlineAlive !== "undefined" && onlineAlive && oppName();
@@ -337,7 +346,7 @@
             el.addEventListener("click", function () { openOpp(); });
             document.body.appendChild(el);
         }
-        el.classList.remove("hidden");
+        el.classList.add("hidden");                       // دکمه‌ی شناور حذف شد؛ پروفایل از آواتار کنار امتیاز باز میشه
         if (chipKey !== key) {
             chipKey = key;
             var av = oppAvHTML();
