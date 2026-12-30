@@ -940,6 +940,7 @@ function finishTurn(kind) {
 
     currentPlayer = other(currentPlayer);
     updateTurn();
+    updateMoveInfo();   // بعد از عوض شدن نوبت؛ قبلاً پیام «نوبت حریف/تو» یک حرکت عقب بود
 
     if ((gameMode === "bot" || onlineBot) && currentPlayer === botPlayer) {
         scheduleBotMove();
@@ -1160,6 +1161,15 @@ function chooseBotMove() {
         }
     }
 
+    // مساوی نکن: اگه بهترین نتیجه مساوی باشه، گاهی یه حرکت می‌بازه تا بازی برد یا باخت بشه
+    if (bestScore === 0 && difficulty !== "easy" && Math.random() < 0.5) {
+        const losing = moves.filter(function (move) {
+            const next = applyMove(board, counts, botPlayer, move);
+            return search(next.board, next.counts, other(botPlayer), depth - 1, -Infinity, Infinity, botPlayer) < 0;
+        });
+        if (losing.length) return randomItem(losing);
+    }
+
     // بین حرکت‌های هم‌ارزش یکی رو تصادفی انتخاب می‌کنه تا بازی تکراری نشه
     return randomItem(bestMoves);
 }
@@ -1182,7 +1192,7 @@ function scheduleBotMove() {
 
         botBusy = false;
         finishTurn(move.from === null ? "place" : "move");
-    }, onlineBot ? 800 + Math.random() * 900 : 600);
+    }, onlineBot ? [3000, 4000, 5000][Math.floor(Math.random() * 3)] : 600);   // بات هر بار ۳ یا ۴ یا ۵ ثانیه صبر می‌کنه
 }
 
 

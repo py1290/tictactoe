@@ -27,11 +27,11 @@
     var BOT_MIN = 8000, BOT_MAX = 10000;   // بین این دو مدت (تصادفی) اگه کسی وصل نشد، یه حریف خودکار میاد
     // ۵ حریف خودکار با اسم و سطح مشخص؛ ۲ تاشون ضعیف‌ترن (متوسط) و ۳ تا سخت
     var BOTS = [
-        { n: "Sara_k", l: "medium", a: 3 },
-        { n: "Ali_99", l: "hard", a: 9 },
-        { n: "Neda24", l: "medium", a: 12 },
-        { n: "Reza_T", l: "hard", a: 5 },
-        { n: "Mani_07", l: "hard", a: 14 }
+        { n: "Sara_k", l: "medium", a: 9 },
+        { n: "Ali_99", l: "hard", a: 8 },
+        { n: "Neda24", l: "medium", a: 14 },
+        { n: "Reza_T", l: "hard", a: 10 },
+        { n: "Mani_07", l: "hard", a: 8 }
     ];
     var RECHECK_EVERY = 8000;
     var PING_EVERY = 4000;

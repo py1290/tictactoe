@@ -44,9 +44,11 @@
         synced = true;
         var s = null;
         try { s = raw ? JSON.parse(raw) : null; } catch (e) {}
+        var gpend = 0;
         if (s) {
+            gpend = Math.max(0, parseInt(s.gp, 10) || 0);   // هدیه‌ی منتظر ادمین
             s = norm(s);
-            st.g = Math.max(st.g, s.g); st.x = Math.max(st.x, s.x); st.l = st.l || s.l; st.sg = st.sg || s.sg;
+            st.g = Math.max(st.g, s.g + gpend); st.x = Math.max(st.x, s.x); st.l = st.l || s.l; st.sg = st.sg || s.sg;
             s.o.forEach(function (x) { if (st.o.indexOf(x) < 0) st.o.push(x); });
             if (s.e !== "neon" && localStorage.getItem(KEY) == null) st.e = s.e;
             if (s.d > st.d) { st.d = s.d; st.p = s.p; st.c = s.c; }
@@ -55,7 +57,9 @@
         }
         if (!s && !st.sg) { st.sg = 1; st.g += 2; if (window.accountToast) window.accountToast(isFa() ? "\ud83c\udf81 \u06f2 \u0627\u0644\u0645\u0627\u0633 \u0647\u062f\u06cc\u0647\u0654 \u0633\u0627\u062e\u062a \u062d\u0633\u0627\u0628" : "\ud83c\udf81 2 gems for creating your account"); }
         st = norm(st);
-        save();
+        save(gpend > 0 ? false : true);
+        // هدیه‌ی منتظر رو با gc برای سرور می‌فرستیم تا سرور از حساب خودش کم کنه (یک‌بار اضافه میشه)
+        if (gpend > 0 && window.skinsPush) window.skinsPush(JSON.stringify(Object.assign({}, st, { gc: gpend })));
         refresh();
         if (window.missionsRefresh) window.missionsRefresh();
     };
