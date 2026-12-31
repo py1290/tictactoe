@@ -7,7 +7,7 @@
         { id: "violet", p: 50 }, { id: "jade", p: 75 }, { id: "rose", p: 75 },
         { id: "barq", p: 60 }, { id: "yalda", p: 100, fest: "yalda" }, { id: "xmas", p: 100, fest: "xmas" }
     ];
-    var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"], yalda: ["#ff3d7f", "#5ae6ff"], xmas: ["#ef4444", "#22c55e"], barq: ["#00e5ff", "#00b8d4"] };
+    var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"], yalda: ["#ff3d7f", "#5ae6ff"], xmas: ["#ef4444", "#22c55e"], barq: ["#00e5ff", "#ff7a1a"] };
     var st = load();
     var synced = false;               // تا وقتی از سرور نخوندیم، چیزی به سرور نمی‌فرستیم (وگرنه الماس‌های سرور با مقدار محلی کمتر بازنویسی می‌شه)
 

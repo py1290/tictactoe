@@ -231,7 +231,7 @@
                 clearInterval(social.ping);
                 social.ping = setInterval(function () { socialSend({ k: "ping" }); }, 25000);
                 social.state = { friends: m.friends || [], incoming: m.incoming || [], outgoing: m.outgoing || [] };
-                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; user.pimg = me.pimg; if (typeof window.skinsSync === "function") window.skinsSync(me.sk); }
+                if (m.me && user) { var me = fromMe(m.me); user.rating = me.rating; user.stats = me.stats; user.avatar = me.avatar; user.ph = me.ph; user.pimg = me.pimg; if (typeof window.skinsSync === "function") window.skinsSync(m.me.sk); }
                 renderCard(); renderBadge(); renderFriends();
                 if (!$("account-overlay").classList.contains("hidden")) renderOverlay();
                 break;
