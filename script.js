@@ -881,7 +881,7 @@ function endGame(winLine) {
     }
     if (gameMode === "online" || gameMode === "bot") {
         if (window.historyAdd) window.historyAdd(gameMode, winner === humanPlayer ? "win" : "loss", difficulty);
-        if (gameMode === "online" && !onlineBot && window.missionsReport) window.missionsReport(winner === humanPlayer ? "win" : "loss");
+        if (gameMode === "online" && window.missionsReport) window.missionsReport(winner === humanPlayer ? "win" : "loss");   // بازی آنلاین (حتی با بات) برای مأموریت‌ها حساب میشه
     }
 
     render(winLine);
@@ -903,7 +903,7 @@ function endDraw() {
     scores.draw++;
     if (gameMode === "online" || gameMode === "bot") {
         if (window.historyAdd) window.historyAdd(gameMode, "draw", difficulty);
-        if (gameMode === "online" && !onlineBot && window.missionsReport) window.missionsReport("draw");
+        if (gameMode === "online" && window.missionsReport) window.missionsReport("draw");
     }
     winnerInfo = { type: "draw" };
     lastGems = 0;

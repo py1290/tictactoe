@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>حریم خصوصی</title>
-    <meta name="description" content="سیاست حریم خصوصی بازی دوز: اطلاعات جمع‌آوری‌شده، بازی آنلاین، و حساب کاربری اختیاری.">
+    <meta name="description" content="سیاست حریم خصوصی بازی دوز: چه اطلاعاتی ذخیره می‌شود، بازی آنلاین و حساب کاربری اختیاری.">
     <link rel="stylesheet" href="pages.css">
 </head>
 <body data-title-fa="بازی دوز | حریم خصوصی" data-title-en="Privacy Policy | Tic-Tac-Toe">
@@ -16,36 +16,59 @@
 
         <article class="fa" lang="fa" dir="rtl">
             <h1>سیاست حریم خصوصی</h1>
-            <p class="updated">آخرین بروزرسانی: ۲۷ آذر ۱۴۰۵ (۱۸ دسامبر ۲۰۲۶)</p>
+            <p class="updated">آخرین بروزرسانی: ۱۰ دی ۱۴۰۵ (۳۱ دسامبر ۲۰۲۶)</p>
 
-            <h2>اطلاعاتی که جمع نمی‌کنیم</h2>
-            <p>ساخت حساب کاربری در این بازی اختیاریه و بدون حساب هم می‌تونی کامل بازی کنی. ما اطلاعات شخصی شما (مثل نام واقعی، ایمیل، شماره تلفن یا موقعیت مکانی) را جمع‌آوری نمی‌کنیم.</p>
+            <h2>خلاصه</h2>
+            <p>بازی بدون حساب کاربری هم کامل قابل بازی است. برای ساخت حساب فقط نام کاربری و رمز لازم است. نام واقعی، شماره تلفن، ایمیل و موقعیت دقیق شما را جمع‌آوری نمی‌کنیم. بخش‌های زیر را با جزئیات توضیح داده‌ایم.</p>
 
             <h2>اطلاعاتی که روی دستگاه شما ذخیره می‌شود</h2>
-            <p>بازی فقط چند تنظیم ساده را با <code>localStorage</code> در مرورگر خودتان نگه می‌دارد: تم (روشن یا تیره)، وضعیت صدا و زبان. می‌توانید با پاک کردن داده‌های سایت از مرورگر، آن‌ها را حذف کنید. این اطلاعات ارسال نمی‌شود و برای ما قابل دسترسی نیست.</p>
-            <p>امتیازها و وضعیت بازی فقط در حافظه‌ی همان صفحه هستند و با بستن یا رفرش کردن صفحه پاک می‌شوند. آمار حساب کاربری (در صورت ساخت حساب) جداگانه و طبق بخش «حساب کاربری» پایین نگهداری می‌شود.</p>
+            <p>بازی این اطلاعات را در <code>localStorage</code> مرورگر خودتان نگه می‌دارد: تم (روشن یا تیره)، وضعیت صدا، زبان، اسکین‌ها، الماس‌ها، پیشرفت مأموریت‌های روزانه و تاریخچه‌ی بازی‌ها. این اطلاعات به ما فرستاده نمی‌شود. با پاک کردن داده‌های سایت از مرورگر، همه‌ی آن‌ها پاک می‌شوند. امتیاز یک دست بازی فقط در حافظه‌ی همان صفحه است و با رفرش یا بستن صفحه از بین می‌رود.</p>
 
             <h2>حساب کاربری (اختیاری)</h2>
-            <p>برای ساخت حساب فقط «نام کاربری» و «رمز عبور» لازم است؛ ایمیل، شماره تلفن یا نام واقعی نمی‌گیریم. رمز عبور شما هیچ‌وقت از دستگاه‌تان خارج نمی‌شود: ابتدا روی دستگاه به یک کلید رمزنگاری‌شده تبدیل می‌شود و سرور فقط یک هش نمک‌دار از آن را نگه می‌دارد. اگر سرور بازی تنظیم نشده باشد، حساب‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p>
-            <p>در حالت آنلاین، این اطلاعات روی سرور ذخیره می‌شود: نام کاربری، هش رمز، آواتار، امتیاز و شمار برد/باخت/مساوی، فهرست دوستان و درخواست‌های دوستی، و نشست‌های ورود. نام کاربری و امتیاز شما در جدول رتبه‌بندی برای همه دیده می‌شود و دوستان می‌توانند ببینند که آنلاین هستید یا نه. چون ایمیل نمی‌گیریم، بازیابی رمز فراموش‌شده ممکن نیست. می‌توانید هر زمان از بخش حساب، گزینه‌ی «حذف حساب» را بزنید تا حساب و داده‌هایتان برای همیشه پاک شود.</p>
+            <p>برای ساخت حساب، نام کاربری و رمز عبور لازم است و ایمیل یا شماره تلفن خواسته نمی‌شود. رمز عبور روی دستگاه شما با PBKDF2 به یک کلید تبدیل می‌شود و سرور فقط یک هش نمکی از آن را ذخیره می‌کند؛ خود رمز هیچ‌وقت به‌صورت متن ساده ذخیره یا منتقل نمی‌شود.</p>
+            <p>اگر حساب آنلاین بسازید، سرور این موارد را نگه می‌دارد:</p>
+            <ul>
+                <li>نام کاربری، هش رمز، آواتار و در صورت آپلود، عکس پروفایل</li>
+                <li>امتیاز، و شمار برد، باخت و مساوی</li>
+                <li>فهرست دوستان و درخواست‌های دوستی</li>
+                <li>پیشرفت الماس‌ها، اسکین‌ها و مأموریت‌های روزانه</li>
+                <li>نشست‌های ورود (برای اینکه بتوانید از چند دستگاه وارد شوید)</li>
+                <li>کشور تقریبی، که از آدرس IP شما هنگام ورود یا ساخت حساب به‌دست می‌آید. آدرس IP خام و شهر شما ذخیره نمی‌شوند؛ فقط یک اثرانگشت یک‌طرفه و نمکی از IP نگه داشته می‌شود.</li>
+            </ul>
+            <p>نام کاربری و امتیاز شما در جدول رتبه‌بندی عمومی دیده می‌شود، و دوستانتان می‌بینند که آنلاین هستید یا نه.</p>
+            <p>چون ایمیلی جمع‌آوری نمی‌کنیم، اگر رمزتان را فراموش کنید بازیابی آن ممکن نیست. برای حذف حساب، به ایمیل پشتیبانی در پایین صفحه پیام بدهید.</p>
+
+            <h2>عکس پروفایل</h2>
+            <p>عکسی که آپلود می‌کنید به‌صورت خودکار با یک مدل تشخیص محتوا روی سرور خودمان بررسی می‌شود. اگر محتوای نامناسب تشخیص داده شود، عکس حذف می‌شود و یک اثرانگشت از آن نگه داشته می‌شود تا دوباره آپلود نشود. عکس‌های مشکوک هم می‌توانند برای بررسی مدیر نگه داشته شوند.</p>
 
             <h2>بازی آنلاین، دوستان و چت</h2>
-            <p>در «بازی آنلاین» حرکت‌های دو بازیکن از طریق یک سرور واسط (روی سرویس Railway) رد و بدل می‌شود. این سرور فقط کد اتاق و پیام‌های بازی را در لحظه به حریف می‌رساند و آن‌ها را ذخیره نمی‌کند. آدرس IP شما برای حریف نمایش داده نمی‌شود، ولی مثل هر وب‌سایت دیگری برای سرویس‌دهنده‌ی سرور (Railway) قابل مشاهده است.</p>
-            <p>در بازی آنلاین می‌توانید استیکر، جمله‌ی آماده یا پیام کوتاه برای حریف بفرستید. این پیام‌ها فقط به حریف شما می‌رسند، ذخیره نمی‌شوند، و می‌توانید چت حریف را بی‌صدا کنید. لطفاً مودب باشید و اطلاعات شخصی نفرستید. نام کاربری شما (در صورت داشتن حساب) برای حریف نمایش داده می‌شود. نتیجه‌ی بازی‌های آنلاین فقط زمانی برای رتبه‌بندی حساب می‌شود که هر دو بازیکن نتیجه‌ی یکسانی را گزارش کنند.</p>
+            <p>در بازی آنلاین، حرکت‌ها و پیام‌های بازی از طریق سرور واسط خودمان (روی Railway) در لحظه به حریف فرستاده می‌شود. این سرور حرکت‌ها و پیام‌های معمولی چت را ذخیره نمی‌کند.</p>
+            <p>دو استثنا وجود دارد: (۱) اگر یک پیام چت به‌طور خودکار مشکوک تشخیص داده شود (مثلاً شماره تلفن، لینک یا کلمات سیاسی)، همان چند خط برای بررسی مدیر ذخیره می‌شود؛ (۲) اگر کسی گزارش شود، تا ۶ خط اخیر چت همراه گزارش برای مدیر ذخیره می‌شود. این موارد فقط برای رسیدگی به سوءاستفاده استفاده می‌شوند.</p>
+            <p>اگر سرور واسط در دسترس نباشد، بازی ممکن است از اتصال مستقیم دو مرورگر (WebRTC) با کمک سرویس عمومی PeerJS استفاده کند. در این حالت اتصال مستقیم است و آدرس IP شما ممکن است برای حریف قابل مشاهده باشد.</p>
+            <p>اگر حریف انسانی پیدا نشود، ممکن است با یک بات بازی کنید. بات‌ها هم می‌توانند درخواست دوستی دریافت کنند، ولی قبولش نمی‌کنند. نتیجه‌ی بازی با بات روی امتیاز و جدول رتبه‌بندی آن بات اثر می‌گذارد.</p>
 
-            <p>گزارش و مدیریت: اگر کاربری رفتار نامناسب داشته باشد، بازیکنِ دارای حساب می‌تواند او را گزارش کند. در گزارش، نام کاربری گزارش‌دهنده و گزارش‌شونده، دلیل، زمان، و حداکثر ۶ پیام کوتاه آخرِ چت که دستگاه گزارش‌دهنده ارسال می‌کند ذخیره می‌شود. این اطلاعات فقط برای بررسی توسط مدیر بازی است و گزارش‌های بررسی‌شده بعد از ۹۰ روز پاک می‌شوند. مدیر می‌تواند به حساب‌ها هشدار بدهد یا آن‌ها را موقت یا دائم مسدود کند؛ چند گزارش مستقل از چند نفر هم به‌طور خودکار یک هشدار می‌سازد (مسدود کردن همیشه با مدیر است). برای جلوگیری از اسم‌های نامناسب، هنگام ساخت حساب و در پیام‌های چت دریافتی یک فیلتر ساده‌ی واژه‌ها اجرا می‌شود. هنگام ساخت حساب، فقط یک اثر انگشتِ برگشت‌ناپذیر (هشِ) آدرس IP شما همراه حساب ذخیره می‌شود (نه خود IP) تا مدیر بتواند چند حساب ساختگی از یک منبع را تشخیص دهد؛ این مورد هرگز به‌تنهایی باعث مسدود شدن نمی‌شود. زمان آخرین حضور حساب و فهرست اقدام‌های مدیر (هشدار، مسدودسازی و...) تا ۱۸۰ روز نگه‌داری می‌شود. اگر بازیکنی وسط یک بازی رتبه‌ای از بازی خارج شود، آن بازی برای او باخت و برای حریف برد حساب می‌شود. مدیر همچنین می‌تواند اعلان کوتاهی برای بازیکنان آنلاین بفرستد (ذخیره نمی‌شود). چت فقط بین بازیکنان دارای حساب فعال است. اگر عکس پروفایل بگذارید، یک نسخه‌ی کوچک (۹۶×۹۶ پیکسل) روی سرور ذخیره می‌شود و برای سایر بازیکنان (مثلاً در رتبه‌بندی و پروفایل) نمایش داده می‌شود؛ هر وقت بخواهید حذفش می‌کنید و مدیر هم می‌تواند عکس نامناسب را بردارد. اگر وارد حساب باشید، تعداد الماس‌ها و اسکین‌های بازشده‌ی شما (اطلاعات ظاهری بازی) هم همراه حساب ذخیره می‌شود. عکس پروفایل بعد از ۳ بازی برای دیگران نمایش داده می‌شود؛ با گزارش چند کاربر ممکن است تا بررسی مدیر مخفی شود و اثر انگشت (هش) عکس‌های حذف‌شده برای جلوگیری از آپلود دوباره نگه‌داری می‌شود. پیشرفت مأموریت‌های روزانه، XP پاداش و ورود روزانه هم (در صورت ورود به حساب) همراه حساب ذخیره می‌شود.</p>
+            <h2>گزارش، بررسی و گزارش فعالیت</h2>
+            <p>بازیکن دارای حساب می‌تواند بازیکن دیگری را گزارش کند. گزارش شامل نام کاربری گزارش‌دهنده و گزارش‌شونده، دلیل، زمان و در صورت وجود، چند خط اخیر چت است. مدیر بازی می‌تواند حساب‌ها را بررسی و محدود یا مسدود کند. برای امنیت و رسیدگی، فهرستی از کارهای مدیریتی (مثل اعطای الماس یا تغییر وضعیت یک حساب) همراه نام کاربری هدف ثبت می‌شود.</p>
+
             <h2>سرویس‌های شخص ثالث</h2>
-            <p>سرویسی که این سایت را میزبانی می‌کند ممکن است اطلاعات فنی بازدیدها (مثل آدرس IP) را در لاگ‌های خودش نگه دارد؛ این بخش تحت کنترل ما نیست و به سیاست همان سرویس بستگی دارد. برای شمارش ساده‌ی بازدیدها از سرویس GoatCounter استفاده می‌شود که بدون کوکی کار می‌کند و اطلاعات شخصی شما را ردیابی نمی‌کند.</p>
-            <p>اگر روی این سایت تبلیغات نمایش داده شود، ممکن است شبکه‌ی تبلیغاتی از کوکی‌ها برای نمایش آگهی استفاده کند. در آن صورت همین‌جا اطلاعات لازم را اضافه می‌کنیم.</p>
+            <ul>
+                <li><b>GitHub Pages:</b> میزبانی فایل‌های سایت. این سرویس ممکن است آدرس IP بازدیدکننده‌ها را در لاگ‌های خودش نگه دارد.</li>
+                <li><b>Railway:</b> میزبانی سرور بازی آنلاین، حساب‌ها و بررسی عکس.</li>
+                <li><b>GoatCounter:</b> شمارش ساده‌ی بازدید بدون کوکی.</li>
+            </ul>
+            <p>اگر روزی تبلیغات روی این سایت نمایش داده شود، این صفحه را قبل از آن به‌روز می‌کنیم.</p>
 
             <h2>کودکان</h2>
-            <p>بازی برای همه‌ی سنین مناسب است. ما عمداً اطلاعاتی از هیچ کاربری، از جمله کودکان، جمع‌آوری نمی‌کنیم و فقط نام کاربری انتخابی در حساب اختیاری ذخیره می‌شود؛ بنابراین لطفاً در نام کاربری اطلاعات شخصی وارد نکنید.</p>
+            <p>ما عمداً اطلاعات شخصی هیچ کاربری، از جمله کودکان، را جمع‌آوری نمی‌کنیم. لطفاً در نام کاربری اطلاعات شخصی (مثل نام واقعی یا شماره) نگذارید.</p>
+
+            <h2>حذف اطلاعات</h2>
+            <p>برای حذف حساب آنلاین و اطلاعات آن، با ایمیل زیر تماس بگیرید. حساب‌های محلی را می‌توانید با پاک کردن داده‌های سایت در مرورگر خودتان حذف کنید.</p>
 
             <h2>تغییرات این متن</h2>
             <p>ممکن است این صفحه را به‌روز کنیم. تاریخ آخرین تغییر بالای صفحه نوشته شده است.</p>
 
             <h2>تماس</h2>
-            <p>برای هر سؤالی درباره‌ی حریم خصوصی، به این ایمیل پیام بدهید:<br>
+            <p>برای هر سؤالی درباره‌ی حریم خصوصی به این ایمیل پیام بدهید:<br>
             <a class="mail" href="mailto:tic.tac.toe.2027p@gmail.com">tic.tac.toe.2027p@gmail.com</a></p>
 
             <p><a href="about.html">درباره‌ی ما</a></p>
@@ -53,36 +76,59 @@
 
         <article class="en" lang="en" dir="ltr">
             <h1>Privacy Policy</h1>
-            <p class="updated">Last updated: December 18, 2026</p>
+            <p class="updated">Last updated: December 31, 2026</p>
 
-            <h2>Information we don't collect</h2>
-            <p>Creating an account in this game is optional, and you can play fully without one. We do not collect your personal information (such as real name, email, phone number or location).</p>
+            <h2>Summary</h2>
+            <p>You can play fully without an account. An account needs only a username and a password. We do not collect your real name, phone number, email or precise location. The sections below explain the details.</p>
 
             <h2>Information stored on your device</h2>
-            <p>The game keeps a few simple settings in your own browser using <code>localStorage</code>: the theme (light or dark), the sound setting and the language. You can remove them by clearing the site's data in your browser. This information is not sent anywhere and is not accessible to us.</p>
-            <p>Scores and the state of the current game exist only in the page's memory and disappear when you close or refresh the page. Account stats (if you create an account) are kept separately, as described in the “Accounts” section below.</p>
+            <p>The game keeps these in your browser's <code>localStorage</code>: theme (light or dark), sound setting, language, skins, gems, daily-mission progress and game history. None of this is sent to us. Clearing the site's data in your browser removes it. The score of the current game exists only in the page's memory and disappears when you close or refresh the page.</p>
 
             <h2>Accounts (optional)</h2>
-            <p>Creating an account needs only a username and a password — no email, phone number or real name. Your password never leaves your device: it is first turned into a cryptographic key on your device, and the server stores only a salted hash of it. If the game's server is not configured, accounts live only on your device.</p>
-            <p>In online mode the server stores: your username, the password hash, avatar, rating and win/loss/draw counts, your friends list and friend requests, and login sessions. Your username and rating appear on the public leaderboard, and your friends can see whether you are online. Since we do not collect an email, a forgotten password cannot be recovered. You can press “Delete account” in the account window at any time to erase your account and its data permanently.</p>
+            <p>An account needs a username and a password; no email or phone number is requested. On your device the password is turned into a key with PBKDF2, and the server stores only a salted hash of it. The plain password is never stored or sent as plain text.</p>
+            <p>If you create an online account, the server keeps:</p>
+            <ul>
+                <li>Username, password hash, avatar and, if you upload one, a profile photo</li>
+                <li>Rating, and win, loss and draw counts</li>
+                <li>Friends list and friend requests</li>
+                <li>Gem, skin and daily-mission progress</li>
+                <li>Login sessions (so you can sign in from several devices)</li>
+                <li>An approximate country, estimated from your IP address at sign-up or sign-in. Neither the raw IP address nor your city is stored; only a salted one-way fingerprint of the IP is kept.</li>
+            </ul>
+            <p>Your username and rating appear on the public leaderboard, and your friends can see whether you are online.</p>
+            <p>Because we do not collect an email, a forgotten password cannot be recovered. To delete an account, write to the contact address below.</p>
+
+            <h2>Profile photos</h2>
+            <p>Every photo you upload is checked automatically by an image-content model on our own server. If it is flagged as inappropriate, it is removed and a fingerprint of it is kept so the same image cannot be uploaded again. Borderline photos may be kept for an admin to review.</p>
 
             <h2>Online play, friends and chat</h2>
-            <p>In “Play online” the moves of the two players are passed through a relay server (hosted on Railway). It only forwards the room code and game messages to your opponent in real time and does not store them. Your IP address is not shown to your opponent, but, as with any website, it is visible to the server provider (Railway).</p>
-            <p>During an online game you can send stickers, preset phrases or a short message to your opponent. These messages go only to your opponent, are not stored, and you can mute the opponent's chat. Please be polite and do not share personal information. Your username (if you have an account) is shown to your opponent. An online result counts towards the ranking only when both players report the same result.</p>
+            <p>In online play, moves and chat messages are relayed in real time through our server (hosted on Railway). Ordinary chat messages are not stored.</p>
+            <p>There are two exceptions: (1) if an automatic check flags a chat message (for example a phone number, a link or political wording), those few lines are stored for an admin to review; (2) if someone is reported, up to 6 recent chat lines are stored with the report. These are used only to handle abuse.</p>
+            <p>If the relay is unavailable, the game may connect the two browsers directly (WebRTC), using the public PeerJS service only to set up the connection. In that case the connection is direct and your IP address may be visible to your opponent.</p>
+            <p>If no human opponent is found, you may play against a bot. Bots can receive friend requests but do not accept them. Results against a bot count toward that bot's rating on the leaderboard.</p>
 
-            <p>Reports and moderation: a player with an account can report another player for bad behavior. A report stores the reporter and reported usernames, the reason, the time, and up to 6 recent short chat lines sent by the reporter's device. This is used only so the game admin can review it, and reviewed reports are deleted after 90 days. The admin can warn accounts or ban them temporarily or permanently; several independent reports automatically create a warning (a ban is always an admin decision). A simple word filter is applied to new usernames and to incoming chat messages to keep the game friendly. When you sign up, only an irreversible hash of your IP address (not the IP itself) is stored with the account so the admin can spot many fake accounts from one source; it never causes a ban on its own. The account's last-seen time and a log of admin actions (warnings, bans, etc.) are kept for up to 180 days. If a player leaves a ranked game midway, it counts as a loss for them and a win for the opponent. The admin can also send a short announcement to online players (it is not stored). Chat is available only between players with accounts. If you set a profile photo, a small copy (96×96 px) is stored on the server and shown to other players (for example in the leaderboard and profiles); you can remove it any time, and the admin can remove an inappropriate one.</p>
+            <h2>Reports, moderation and activity log</h2>
+            <p>A player with an account can report another player. A report contains the reporter's and reported player's usernames, the reason, the time and, if available, recent chat lines. The game admin can review accounts and limit or block them. For security and review, admin actions (such as granting gems or changing an account's status) are logged together with the target username.</p>
+
             <h2>Third-party services</h2>
-            <p>The service that hosts this site may keep ordinary technical records of visits (such as IP addresses) in its own logs; this is outside our control and depends on that service's policy. We use GoatCounter to count visits in a simple way; it works without cookies and does not track your personal information.</p>
-            <p>If ads are shown on this site, the ad network may use cookies to display ads. In that case we will update this page with the required information.</p>
+            <ul>
+                <li><b>GitHub Pages:</b> hosts the site files. It may keep ordinary visit records (such as IP addresses) in its own logs.</li>
+                <li><b>Railway:</b> hosts the online game server, accounts and photo checks.</li>
+                <li><b>GoatCounter:</b> counts visits simply, without cookies.</li>
+            </ul>
+            <p>If ads are ever shown on this site, we will update this page before that.</p>
 
             <h2>Children</h2>
-            <p>The game is suitable for all ages. We do not intentionally collect information from any user, including children; only the username chosen for an optional account is stored, so please do not put personal information in a username.</p>
+            <p>We do not intentionally collect personal information from anyone, including children. Please do not put personal information, such as a real name or phone number, in a username.</p>
+
+            <h2>Deleting your data</h2>
+            <p>To delete an online account and its data, email us at the address below. Local accounts and local game data can be removed by clearing the site's data in your browser.</p>
 
             <h2>Changes to this policy</h2>
             <p>We may update this page. The date of the last change is shown at the top.</p>
 
             <h2>Contact</h2>
-            <p>For any questions about privacy, email us at:<br>
+            <p>For any privacy question, email us at:<br>
             <a class="mail" href="mailto:tic.tac.toe.2027p@gmail.com">tic.tac.toe.2027p@gmail.com</a></p>
 
             <p><a href="about.html">About</a></p>

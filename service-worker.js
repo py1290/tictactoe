@@ -1,5 +1,5 @@
 // کش ساده: بازی بعد از اولین بار بدون اینترنت هم باز می‌شه
-const CACHE = "tictactoe-v1";
+const CACHE = "tictactoe-v3";
 const FILES = [
   "./", "./index.html", "./style.css", "./neon-theme.css", "./script.js",
   "./about.html", "./privacy.html", "./manifest.json",

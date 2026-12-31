@@ -9,6 +9,7 @@
     ];
     var COL = { neon: ["#35f0ff", "#ff3df2"], ice: ["#7fe6ff", "#bff3ff"], fire: ["#ff5a4d", "#ff9a8a"], violet: ["#b57cff", "#d9b8ff"], jade: ["#3dffa0", "#a6ffd2"], rose: ["#ff6fb5", "#ffb3d8"], yalda: ["#ff3d7f", "#5ae6ff"], xmas: ["#ef4444", "#22c55e"], barq: ["#00e5ff", "#ff7a1a"] };
     var st = load();
+    var giftSent = 0, giftAt = 0;     // آخرین هدیه‌ی منتظری که برای سرور فرستادیم (جلوی اضافه شدن دوباره رو می‌گیره)
     var synced = false;               // تا وقتی از سرور نخوندیم، چیزی به سرور نمی‌فرستیم (وگرنه الماس‌های سرور با مقدار محلی کمتر بازنویسی می‌شه)
 
     function day() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -44,9 +45,12 @@
         synced = true;
         var s = null;
         try { s = raw ? JSON.parse(raw) : null; } catch (e) {}
-        var gpend = 0;
+        var gpend = 0, gwhy = "";
         if (s) {
             gpend = Math.max(0, parseInt(s.gp, 10) || 0);   // هدیه‌ی منتظر ادمین
+            gwhy = typeof s.gpw === "string" ? s.gpw : "";  // دلیلی که ادمین نوشته
+            // همین هدیه چند لحظه پیش فرستاده شده؛ اگه پیام دوباره رسید، دوباره اضافه نکن
+            if (gpend > 0 && gpend === giftSent && Date.now() - giftAt < 20000) gpend = 0;
             s = norm(s);
             st.g = Math.max(st.g, s.g + gpend); st.x = Math.max(st.x, s.x); st.l = st.l || s.l; st.sg = st.sg || s.sg;
             s.o.forEach(function (x) { if (st.o.indexOf(x) < 0) st.o.push(x); });
@@ -59,7 +63,13 @@
         st = norm(st);
         save(gpend > 0 ? false : true);
         // هدیه‌ی منتظر رو با gc برای سرور می‌فرستیم تا سرور از حساب خودش کم کنه (یک‌بار اضافه میشه)
-        if (gpend > 0 && window.skinsPush) window.skinsPush(JSON.stringify(Object.assign({}, st, { gc: gpend })));
+        if (gpend > 0) {
+            giftSent = gpend; giftAt = Date.now();
+            if (window.skinsPush) window.skinsPush(JSON.stringify(Object.assign({}, st, { gc: gpend })));
+            if (window.accountToast) window.accountToast("\ud83c\udf81 " + (isFa()
+                ? "\u0647\u062f\u06cc\u0647 \u0627\u0632 \u0637\u0631\u0641 \u0645\u062f\u06cc\u0631\u06cc\u062a: " + gpend + " \u0627\u0644\u0645\u0627\u0633" + (gwhy ? " \u2014 " + gwhy : "")
+                : "Gift from the admin: " + gpend + " gems" + (gwhy ? " \u2014 " + gwhy : "")));
+        }
         refresh();
         if (window.missionsRefresh) window.missionsRefresh();
     };
@@ -115,18 +125,20 @@
         grid.innerHTML = "";
         SK.forEach(function (s) {
             var own = st.o.indexOf(s.id) >= 0, eq = st.e === s.id;
-            // اسکین‌های موقت: فقط وقتی جشنواره‌شون فعاله خرید می‌شن؛ خریده‌شده‌ها همیشه می‌مونن
-            if (s.fest && !own && !(typeof window.festLive === "function" && window.festLive().fest === s.fest)) return;
+            // اسکین‌های موقت: خریدشون فقط وقت جشنواره‌شونه؛ خریده‌شده‌ها همیشه می‌مونن و تو فروشگاه دیده می‌شن
+            var lockedFest = !!s.fest && !own && !(typeof window.festLive === "function" && window.festLive().fest === s.fest);
+            var hasBoard = s.id === "xmas" || s.id === "barq";   // اسکین‌هایی که تخته‌ی همراه دارن (فقط خود فروشگاه نشونش می‌ده)
             var c = document.createElement("div");
             c.className = "sk-card" + (eq ? " on" : "");
             c.dataset.skin = s.id;
             c.innerHTML = '<div class="sk-prev"><i class="sk-px"></i><i class="sk-po"></i></div><div class="sk-n"></div>' +
-                (s.id === "xmas" ? '<div class="sk-pk"><img src="img/board_xmas.jpg" alt=""><span>' + (isFa() ? "+ تخته‌ی کریسمس" : "+ Christmas board") + "</span></div>" : "") +
+                (hasBoard ? '<div class="sk-pk"><span>' + (isFa() ? "+ تخته" : "+ board") + "</span></div>" : "") +
                 '<button class="sk-b"></button>';
             c.querySelector(".sk-n").textContent = name(s.id);
             if (s.fest && !own) { var lim = document.createElement("span"); lim.className = "sk-lim"; lim.textContent = tr("skinLimited"); c.appendChild(lim); }
             var b = c.querySelector(".sk-b");
             if (eq) { b.textContent = tr("skinEquipped"); b.disabled = true; b.className = "sk-b eq"; }
+            else if (lockedFest) { b.textContent = isFa() ? "فقط در جشنواره" : "Event only"; b.disabled = true; b.className = "sk-b no"; }
             else if (own) { b.textContent = tr("skinEquip"); b.onclick = function () { st.e = s.id; save(); msg.textContent = ""; refresh(); }; }
             else {
                 var pr = typeof window.festPrice === "function" ? window.festPrice(s.id, s.p) : s.p, dc = typeof window.festDiscount === "function" ? window.festDiscount(s.id) : 0;
